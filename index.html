@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v63e-kassanmou-2026">
+<meta name="km-version" content="v65c-kassanmou-2026">
 
 <meta charset="UTF-8">
 <!-- Force HTTPS en production -->
@@ -6207,11 +6207,7 @@ async function doValiderProduit(id,code){
   try {
     var efRes = await fetch(KM_SUPABASE_URL+'/functions/v1/valider-produit', {
       method: 'POST',
-      headers: {
-        'Content-Type':  'application/json',
-        'apikey':        KM_SUPABASE_KEY,
-        'Authorization': 'Bearer '+KM_SUPABASE_KEY
-      },
+      headers: await kmAuthHeaders(),
       body: JSON.stringify({
         produit_id: id,
         admin_uid:  kmSession.user.id
@@ -7762,7 +7758,7 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
       /* Tracer la notification email dans la table notifications */
       fetch(KM_SUPABASE_URL+'/functions/v1/notifier', {
         method: 'POST',
-        headers: {'Content-Type':'application/json','apikey':KM_SUPABASE_KEY,'Authorization':'Bearer '+KM_SUPABASE_KEY},
+        headers: await kmAuthHeaders(),
         body: JSON.stringify({
           destinataire_telephone: tel || '+22799851532',
           canal: 'email',
@@ -9618,7 +9614,10 @@ function renderDetailStep2(p){
     {id:'nita',         ico:'🏧', lbl:'Dépôt Nita',       sub:'Agence · preuve WhatsApp',    num:''},
     {id:'amana',        ico:'🏦', lbl:'Dépôt Amana',      sub:'Agence · preuve WhatsApp',    num:''},
     {id:'cash',         ico:'💵', lbl:'Cash à livraison', sub:'Payez à la réception',        num:''}
-  ];
+  ].filter(function(m){
+    /* v65c — option en ligne visible seulement si CinetPay est configuré */
+    return !m.online || (typeof KM_CINETPAY_SITE_ID==='string' && KM_CINETPAY_SITE_ID.indexOf('VOTRE_')!==0);
+  });
 
   g('detail-content').innerHTML =
     '<div class="order-step">' +
@@ -10740,6 +10739,17 @@ async function kmSaveCommande(d) {
      vendeur_id? string  — envoyer à un vendeur précis
    }
 ══════════════════════════════════════════════════════════ */
+/* v65c — SEC : en-têtes avec le jeton de la personne connectée
+   (les fonctions serveur vérifient l'identité réelle, plus l'uid envoyé) */
+async function kmAuthHeaders(){
+  var tok = KM_SUPABASE_KEY;
+  try{
+    var s = kmDB ? await kmDB.auth.getSession() : null;
+    if(s && s.data && s.data.session && s.data.session.access_token) tok = s.data.session.access_token;
+  }catch(e){}
+  return {'Content-Type':'application/json','apikey':KM_SUPABASE_KEY,'Authorization':'Bearer '+tok};
+}
+
 async function kmSendPush(options){
   if(!kmDB) return;
   /* Récupérer l'uid de la session en cours (admin ou vendeur connecté) */
@@ -10751,13 +10761,10 @@ async function kmSendPush(options){
   if(!uid) return; /* anonyme — pas de push serveur */
 
   try{
+    var _hdrPush = await kmAuthHeaders();
     fetch(KM_SUPABASE_URL+'/functions/v1/send-push', {
       method:  'POST',
-      headers: {
-        'Content-Type':  'application/json',
-        'apikey':        KM_SUPABASE_KEY,
-        'Authorization': 'Bearer '+KM_SUPABASE_KEY
-      },
+      headers: _hdrPush,
       body: JSON.stringify({
         title:      options.title      || 'Kassan\'Mou',
         body:       options.body       || '',
@@ -11015,14 +11022,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v65b — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v65c — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=65b')
+      navigator.serviceWorker.register('/sw.js?v=65c')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v65b enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v65c enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
