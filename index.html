@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v65d-kassanmou-2026">
+<meta name="km-version" content="v65e-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -4805,6 +4805,8 @@ function openModal(type){
     var msg=(g('exp-msg')||{value:''}).value.trim();
     if(!nom){toast('Votre nom est obligatoire.',true);return;}
     if(!tel){toast('Votre téléphone est obligatoire.',true);return;}
+    if(!kmValidateTel(tel)){toast('Numéro de téléphone invalide.',true);return;}
+    if(email && !kmValidateEmail(email)){toast('Adresse e-mail invalide.',true);return;}
     if(!produit&&!autre){toast('Choisissez un produit à exporter.',true);return;}
     if(!volume){toast('Indiquez votre volume disponible.',true);return;}
     var certs=[];
@@ -5126,6 +5128,7 @@ function submitProduct(modes){
   if(!F.nom){toast('Veuillez nommer votre produit.',true);return;}
   if(F.nom.length > 150){toast('Nom du produit trop long (max 150 caractères).',true);return;}
   if(!F.cat){toast('Veuillez choisir une catégorie.',true);return;}
+  if(F.prix && (parseFloat(F.prix)||0) < 25){toast('Prix invalide : 25 FCFA minimum.',true);return;}
   if(!emailVal.trim()&&!phoneVal.trim()){toast('Ajoutez votre email ou téléphone pour recevoir votre code.',true);return;}
   /* SEC v44j : validation email basique */
   if(emailVal && (!emailVal.includes('@') || emailVal.length > 100)){
@@ -5462,7 +5465,7 @@ async function kmBuildChartCA(){
     var debut=new Date(now.getFullYear(),now.getMonth()-5,1).toISOString();
     var r=await kmDB.from('commandes').select('montant_total,date_commande')
       .gte('date_commande',debut)
-      .neq('statut','annulee');
+      .neq('statut','annulée');
     var cmds=r.data||[];
     /* Agréger par mois */
     var moisNoms=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
@@ -5519,9 +5522,9 @@ async function kmBuildChartCA(){
 async function kmDashOverviewV47(body, s, moisNom, now, moisDebut){
   var finData = {ca_mois:0, ca_total:0, comm_dues:0, comm_payees:0, nb_vendeurs:0, nb_commandes_mois:0, top_vendeurs:[]};
   try{
-    var rCa = await kmDB.from('commandes').select('montant_total').gte('date_commande',moisDebut);
+    var rCa = await kmDB.from('commandes').select('montant_total').gte('date_commande',moisDebut).neq('statut','annulée');
     if(rCa.data) finData.ca_mois = rCa.data.reduce(function(a,c){return a+(parseFloat(c.montant_total)||0);},0);
-    var rCaT = await kmDB.from('commandes').select('montant_total');
+    var rCaT = await kmDB.from('commandes').select('montant_total').neq('statut','annulée');
     if(rCaT.data) finData.ca_total = rCaT.data.reduce(function(a,c){return a+(parseFloat(c.montant_total)||0);},0);
     var rCd = await kmDB.from('commissions').select('montant_commission').eq('statut','due');
     if(rCd.data) finData.comm_dues = rCd.data.reduce(function(a,c){return a+(parseFloat(c.montant_commission||0)||0);},0);
@@ -9190,7 +9193,8 @@ async function kmSuivreCommande(){
   var box=g('track-result');
   box.innerHTML='<p style="text-align:center;padding:20px;color:var(--Mu)">Recherche...</p>';
   if(!kmDB){box.innerHTML='<p style="color:#f44;padding:20px">Service indisponible.</p>';return;}
-  var r=await kmDB.from('commandes').select('*').ilike('reference','%'+ref+'%').order('date_commande',{ascending:false});
+  /* v65e — fonction serveur : référence exacte, champs limités */
+  var r=await kmDB.rpc('km_suivi_commande',{p_ref:ref, p_tel:null});
   kmRenderTrackResult(r.data||[], box, 'Référence : '+ref);
 }
 
@@ -9200,7 +9204,8 @@ async function kmSuivreParTel(){
   var box=g('track-result');
   box.innerHTML='<p style="text-align:center;padding:20px;color:var(--Mu)">Recherche...</p>';
   if(!kmDB){box.innerHTML='<p style="color:#f44;padding:20px">Service indisponible.</p>';return;}
-  var r=await kmDB.from('commandes').select('*').or('acheteur_telephone.ilike.%'+tel+'%,acheteur_whatsapp.ilike.%'+tel+'%').order('date_commande',{ascending:false});
+  /* v65e — fonction serveur : 8 derniers chiffres du numéro */
+  var r=await kmDB.rpc('km_suivi_commande',{p_ref:null, p_tel:tel});
   kmRenderTrackResult(r.data||[], box, 'Commandes pour '+tel);
 }
 
@@ -9218,11 +9223,15 @@ function kmRenderTrackResult(cmds, box, titre){
   var statCfg={
     'en_attente': {color:'#E8C060',bg:'rgba(232,192,96,.1)',icon:'⏳',label:'En attente de confirmation'},
     'confirmee':  {color:'#4CAF50',bg:'rgba(76,175,80,.1)',icon:'✅',label:'Confirmée'},
+    'en_livraison':{color:'#C49A3C',bg:'rgba(196,154,60,.12)',icon:'🛵',label:'En cours de livraison'},
     'livree':     {color:'#2196F3',bg:'rgba(33,150,243,.1)',icon:'📦',label:'Livrée'},
     'annulee':    {color:'#f44336',bg:'rgba(244,67,54,.1)',icon:'❌',label:'Annulée'}
   };
-  var html='<div style="font-size:12px;font-weight:700;color:var(--Mu);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;font-family:JetBrains Mono,monospace">'+titre+' — '+cmds.length+' commande(s)</div>';
-  cmds.forEach(function(cmd){
+  var html='<div style="font-size:12px;font-weight:700;color:var(--Mu);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;font-family:JetBrains Mono,monospace">'+kmEsc(titre)+' — '+cmds.length+' commande(s)</div>';
+  cmds.forEach(function(cmd0){
+    /* v65e — la base enregistre les statuts avec accents */
+    var _norm={'confirmée':'confirmee','livrée':'livree','annulée':'annulee'};
+    var cmd=Object.assign({},cmd0,{statut:_norm[cmd0.statut]||cmd0.statut});
     var st=statCfg[cmd.statut]||{color:'#888',bg:'rgba(255,255,255,.05)',icon:'❓',label:cmd.statut||'Inconnu'};
     var d=cmd.date_commande?new Date(cmd.date_commande).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):'—';
     var montant=Math.round(parseFloat(cmd.montant_total)||0).toLocaleString('fr-FR');
@@ -9239,8 +9248,9 @@ function kmRenderTrackResult(cmds, box, titre){
       +'</div></div>'
       /* Progression visuelle */
       +'<div style="display:flex;gap:4px;margin-bottom:12px">'
-      +['en_attente','confirmee','livree'].map(function(s){
-          var done=(cmd.statut==='livree'||(cmd.statut==='confirmee'&&s!=='livree')||(cmd.statut==='en_attente'&&s==='en_attente'));
+      +['en_attente','confirmee','en_livraison','livree'].map(function(s,i,arr){
+          var cur=arr.indexOf(cmd.statut);
+          var done=cur>=0&&i<=cur;
           var active=cmd.statut===s;
           return '<div style="flex:1;height:4px;border-radius:2px;background:'+(active?st.color:done?'rgba(76,175,80,.4)':'rgba(255,255,255,.1)')+'"></div>';
         }).join('')
@@ -9790,6 +9800,7 @@ function renderDetailStep2(p){
     var ville = (g('order-ville')||{}).value || 'Niamey';
     if(!nom)  { toast('⚠️ Entrez votre nom complet', true); return; }
     if(!tel)  { toast('⚠️ Entrez votre numéro WhatsApp', true); return; }
+    if(!kmValidateTel(tel)) { toast('⚠️ Numéro WhatsApp invalide (8 chiffres minimum)', true); return; }
     if(!selectedPay){ toast('⚠️ Choisissez un mode de paiement', true); return; }
     if(selectedPay === 'cinetpay'){
       kmLancerCinetPay(p, {nom:nom, tel:tel, ville:ville});
@@ -10399,7 +10410,7 @@ try {
 async function kmLoadLivreurs(){
   if(!kmDB) return;
   try{
-    var res=await kmDB.from('livreurs').select('*').eq('statut','disponible');
+    var res=await kmDB.from('livreurs_public').select('*');  /* v65e — vue publique */
     if(res.data && res.data.length>0){
       DB_PREMIUM.livreurs = res.data.map(function(l){
         return {
@@ -11025,14 +11036,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v65d — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v65e — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=65d')
+      navigator.serviceWorker.register('/sw.js?v=65e')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v65d enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v65e enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {

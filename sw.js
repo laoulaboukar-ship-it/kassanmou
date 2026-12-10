@@ -1,10 +1,10 @@
-/* Kassan'Mou SW v65d — www.kassanmou.net
+/* Kassan'Mou SW v65e — www.kassanmou.net
    ✅ Push Notifications
    ✅ Cache hors-ligne produits
    ✅ Stratégie Network-first avec fallback
 */
 
-var VERSION   = 'v65d';
+var VERSION   = 'v65e';
 var CACHE     = 'km-' + VERSION;
 var CACHE_API = 'km-api-' + VERSION;   /* Cache produits Supabase */
 
@@ -40,9 +40,16 @@ self.addEventListener('fetch', function(e) {
   if (e.request.method !== 'GET') return;
   var u = new URL(e.request.url);
 
-  /* Appels API Supabase : cache 5 min (produits marketplace) */
-  if (u.hostname.includes('supabase.co') && u.pathname.includes('/rest/')) {
-    e.respondWith(kmFetchApiWithCache(e.request));
+  /* Appels API Supabase
+     v65e — SEC : seule la liste publique des produits (visiteur non connecté)
+     est mise en cache 5 min. Les requêtes d'une personne connectée (admin,
+     vendeur) ne sont jamais stockées sur l'appareil. */
+  if (u.hostname.includes('supabase.co')) {
+    var auth = e.request.headers.get('Authorization') || '';
+    var connecte = /^Bearer\s+eyJ/.test(auth);
+    if (!connecte && u.pathname.indexOf('/rest/v1/produits') === 0) {
+      e.respondWith(kmFetchApiWithCache(e.request));
+    }
     return;
   }
 
@@ -54,9 +61,16 @@ self.addEventListener('fetch', function(e) {
       u.hostname.includes('cinetpay') ||
       u.hostname.includes('anthropic')) return;
 
-  /* Ressources locales : Network-first, fallback cache */
+  /* Ressources locales : Network-first, fallback cache
+     v65e — la page et sw.js contournent le cache HTTP du navigateur
+     pour que chaque nouvelle version soit servie immédiatement */
+  var fraisObligatoire = e.request.mode === 'navigate' ||
+                         u.pathname === '/' || u.pathname === '/index.html' || u.pathname === '/sw.js';
+  var requete = fraisObligatoire
+    ? fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' })
+    : fetch(e.request.clone());
   e.respondWith(
-    fetch(e.request.clone()).then(function(r) {
+    requete.then(function(r) {
       if (r && r.ok) {
         var rc = r.clone();
         caches.open(CACHE).then(function(ca) { ca.put(e.request, rc); });

@@ -1,5 +1,5 @@
 -- ══════════════════════════════════════════════════════════
--- Kassan'Mou v65b — Setup Push Notifications
+-- Kassan'Mou v65e — Setup Push Notifications (règles à jour)
 -- À exécuter dans Supabase → SQL Editor
 -- ══════════════════════════════════════════════════════════
 
@@ -20,11 +20,22 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Tout le monde peut créer/mettre à jour sa propre subscription
+-- v65e : le rôle déclaré doit correspondre à la personne connectée
+-- (nécessite la fonction public.km_is_admin(), créée en v65c)
 CREATE POLICY "push_insert_own" ON push_subscriptions
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT WITH CHECK (
+       role = 'acheteur'
+    OR (role = 'admin'   AND public.km_is_admin())
+    OR (role = 'vendeur' AND vendeur_id IN (SELECT id FROM vendeurs WHERE auth_user_id = auth.uid()))
+  );
 
 CREATE POLICY "push_update_own" ON push_subscriptions
-  FOR UPDATE USING (endpoint = endpoint);
+  FOR UPDATE USING (auth.uid() IS NULL OR vendeur_id = (SELECT id FROM vendeurs WHERE auth_user_id = auth.uid()) OR public.km_is_admin())
+  WITH CHECK (
+       role = 'acheteur'
+    OR (role = 'admin'   AND public.km_is_admin())
+    OR (role = 'vendeur' AND vendeur_id IN (SELECT id FROM vendeurs WHERE auth_user_id = auth.uid()))
+  );
 
 -- Seul l'admin peut lire (pour envoyer les pushs)
 CREATE POLICY "push_admin_read" ON push_subscriptions
