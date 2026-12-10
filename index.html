@@ -4,7 +4,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v65c-kassanmou-2026">
+<meta name="km-version" content="v65d-kassanmou-2026">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
 <!-- Force HTTPS en production -->
@@ -5058,7 +5059,7 @@ function wirePhotoUpload(){
     function renderPhotoPreview(){
       if(!preview)return;
       preview.innerHTML=uploadedPhotos.map(function(p,i){
-        return '<div class="photo-thumb"><img src="'+p.url+'" alt="Photo '+i+'"><button class="photo-remove" data-i="'+i+'">✕</button></div>';
+        return '<div class="photo-thumb"><img src="'+kmEsc(p.url)+'" alt="Photo '+i+'"><button class="photo-remove" data-i="'+i+'">✕</button></div>';
       }).join('');
       preview.querySelectorAll('.photo-remove').forEach(function(b){
         b.addEventListener('click',function(e){e.stopPropagation();uploadedPhotos.splice(parseInt(b.dataset.i),1);renderPhotoPreview();});
@@ -5633,22 +5634,22 @@ async function dashEnAttente(){
   prods.forEach(function(p){
     var photos=[]; try{photos=Array.isArray(p.photos)?p.photos:(JSON.parse(p.photos||'[]'));}catch(e){}
     var photoHtml=photos.filter(function(u){return u&&u.startsWith('http');}).slice(0,4).map(function(u){
-      return '<img src="'+u+'" class="adm-prod-photos" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid rgba(45,90,27,.15)">';
+      return '<img src="'+kmEsc(u)+'" class="adm-prod-photos" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid rgba(45,90,27,.15)">';
     }).join('');
     html+=
       '<div class="adm-box" style="margin-bottom:14px">'+
       (photoHtml?'<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;overflow-x:auto">'+photoHtml+'</div>':'')+
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">'+
-        '<div class="adm-prod-name">'+p.nom+'</div>'+
+        '<div class="adm-prod-name">'+kmEsc(p.nom)+'</div>'+
         '<span class="adm-st-attente">En attente</span>'+
       '</div>'+
-      '<div class="adm-prod-meta">📂 '+p.categorie+' &nbsp;·&nbsp; 📍 '+(p.region||p.ville||'—')+'</div>'+
-      '<div class="adm-prod-meta">💰 '+parseFloat(p.prix||0).toLocaleString('fr-FR')+' FCFA / '+(p.unite||'kg')+' &nbsp;·&nbsp; 📅 '+new Date(p.date_soumission).toLocaleDateString('fr-FR')+'</div>'+
+      '<div class="adm-prod-meta">📂 '+kmEsc(p.categorie)+' &nbsp;·&nbsp; 📍 '+kmEsc(p.region||p.ville||'—')+'</div>'+
+      '<div class="adm-prod-meta">💰 '+parseFloat(p.prix||0).toLocaleString('fr-FR')+' FCFA / '+kmEsc(p.unite||'kg')+' &nbsp;·&nbsp; 📅 '+new Date(p.date_soumission).toLocaleDateString('fr-FR')+'</div>'+
       '<div class="adm-prod-meta">👤 '+(p.vendeurs?p.vendeurs.nom:'—')+' &nbsp;·&nbsp; 📱 '+(p.vendeurs?p.vendeurs.telephone:'—')+'</div>'+
-      '<div class="adm-prod-code">Code : '+p.code_validation+'</div>'+
-      (p.description?'<div style="font-size:13px;color:rgba(255,255,255,.5);padding:10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:12px;line-height:1.6">'+p.description+'</div>':'')+
+      '<div class="adm-prod-code">Code : '+kmEsc(p.code_validation)+'</div>'+
+      (p.description?'<div style="font-size:13px;color:rgba(255,255,255,.5);padding:10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:12px;line-height:1.6">'+kmEsc(p.description)+'</div>':'')+
       '<div class="adm-actions">'+
-        '<button class="adm-btn adm-btn-g adm-val" data-id="'+p.id+'" data-code="'+p.code_validation+'">✅ Valider — Mettre en ligne</button>'+
+        '<button class="adm-btn adm-btn-g adm-val" data-id="'+p.id+'" data-code="'+kmEsc(p.code_validation)+'">✅ Valider — Mettre en ligne</button>'+
         '<button class="adm-btn adm-btn-r adm-ref" data-id="'+p.id+'">❌ Refuser</button>'+
       '</div>'+
       '</div>';
@@ -5793,16 +5794,16 @@ async function dashTousProduits(){
     html+=
       '<div class="adm-list-row">' +
       (photo
-        ?'<img src="'+photo+'" style="width:48px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid rgba(255,255,255,.1)">'
+        ?'<img src="'+kmEsc(photo)+'" style="width:48px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid rgba(255,255,255,.1)">'
         :'<div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px">🌾</div>')+
       '<div style="flex:1;min-width:0">'+
-        '<div style="font-weight:600;font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.nom+'</div>'+
-        '<div style="font-size:11px;color:rgba(255,255,255,.4)">'+p.categorie+' · '+parseFloat(p.prix||0).toLocaleString('fr-FR')+' FCFA / '+(p.unite||'kg')+'</div>'+
+        '<div style="font-weight:600;font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+kmEsc(p.nom)+'</div>'+
+        '<div style="font-size:11px;color:rgba(255,255,255,.4)">'+kmEsc(p.categorie)+' · '+parseFloat(p.prix||0).toLocaleString('fr-FR')+' FCFA / '+kmEsc(p.unite||'kg')+'</div>'+
       '</div>'+
       '<span class="'+(stClass[p.statut]||'adm-st-attente')+'" style="flex-shrink:0">'+(sL[p.statut]||p.statut)+'</span>'+
       '<div style="display:flex;gap:4px;margin-left:6px;flex-shrink:0">'+
         '<button class="adm-btn tp-edit" data-id="'+p.id+'" data-nom="'+encodeURIComponent(p.nom||'')+'" data-prix="'+p.prix+'" data-unite="'+encodeURIComponent(p.unite||'kg')+'" data-statut="'+p.statut+'" data-cat="'+encodeURIComponent(p.categorie||'')+'" title="Modifier" style="padding:7px 10px;font-size:14px;background:rgba(196,154,60,.15);border:1px solid rgba(196,154,60,.3)">✏️</button>'+
-        '<button class="adm-btn adm-btn-g tp-val" data-id="'+p.id+'" data-code="'+p.code_validation+'" title="Valider" style="padding:7px 10px;font-size:14px">✅</button>'+
+        '<button class="adm-btn adm-btn-g tp-val" data-id="'+p.id+'" data-code="'+kmEsc(p.code_validation)+'" title="Valider" style="padding:7px 10px;font-size:14px">✅</button>'+
         '<button class="adm-btn adm-btn-r tp-del" data-id="'+p.id+'" title="Supprimer" style="padding:7px 10px;font-size:14px">🗑️</button>'+
       '</div>'+
       '</div>';
@@ -5986,12 +5987,12 @@ async function dashLivreurs(){
         '<div class="adm-box" style="margin-bottom:12px">'+
           '<div style="display:flex;align-items:center;gap:14px">'+
             (l.photo_url
-              ?'<img src="'+l.photo_url+'" class="adm-livreur-avatar" onerror="this.style.display=\'none\'">'
+              ?'<img src="'+kmEsc(l.photo_url)+'" class="adm-livreur-avatar" onerror="this.style.display=\'none\'">'
               :'<div class="adm-livreur-placeholder">🛵</div>')+
             '<div style="flex:1;min-width:0">'+
-              '<div style="font-size:15px;font-weight:700;color:#fff">'+l.nom+'</div>'+
+              '<div style="font-size:15px;font-weight:700;color:#fff">'+kmEsc(l.nom)+'</div>'+
               '<div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:3px">📍 '+(l.zone_couverture||'—')+'</div>'+
-              '<div style="font-size:12px;color:rgba(255,255,255,.45)">📱 '+(l.telephone||'—')+' &nbsp;·&nbsp; 🏍️ '+(l.vehicule||'Moto')+'</div>'+
+              '<div style="font-size:12px;color:rgba(255,255,255,.45)">📱 '+kmEsc(l.telephone||'—')+' &nbsp;·&nbsp; 🏍️ '+kmEsc(l.vehicule||'Moto')+'</div>'+
               '<div style="margin-top:6px;display:flex;align-items:center;gap:8px">'+
                 '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:'+(dispo?'rgba(45,90,27,.25)':'rgba(200,75,47,.15)')+';color:'+(dispo?'#5A9A35':'#E07055')+'">● '+(dispo?'Disponible':'Occupé')+'</span>'+
                 '<span style="font-size:11px;color:rgba(255,255,255,.3)">'+(l.livraisons_effectuees||0)+' livraisons</span>'+
@@ -5999,7 +6000,7 @@ async function dashLivreurs(){
             '</div>'+
             '<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+
               '<button class="adm-btn adm-btn-n lv-edit" data-id="'+l.id+'" style="padding:8px 12px;font-size:13px">✏️ Modifier</button>'+
-              '<button class="adm-btn '+(dispo?'adm-btn-r':'adm-btn-g')+' lv-tog" data-id="'+l.id+'" data-st="'+l.statut+'" style="padding:8px 12px;font-size:13px">'+(dispo?'⏸ Occupé':'▶ Dispo')+'</button>'+
+              '<button class="adm-btn '+(dispo?'adm-btn-r':'adm-btn-g')+' lv-tog" data-id="'+l.id+'" data-st="'+kmEsc(l.statut)+'" style="padding:8px 12px;font-size:13px">'+(dispo?'⏸ Occupé':'▶ Dispo')+'</button>'+
               '<button class="adm-btn adm-btn-r lv-del" data-id="'+l.id+'" style="padding:8px 12px;font-size:13px">🗑️ Suppr.</button>'+
             '</div>'+
           '</div>'+
@@ -6073,16 +6074,16 @@ async function dashCommandes(){
           /* En-tête commande */
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'+
             '<div>'+
-              '<div style="font-weight:700;font-size:14px;font-family:JetBrains Mono,monospace;color:#C49A3C">'+cmd.reference+'</div>'+
+              '<div style="font-weight:700;font-size:14px;font-family:JetBrains Mono,monospace;color:#C49A3C">'+kmEsc(cmd.reference)+'</div>'+
               '<div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:2px">'+new Date(cmd.date_commande).toLocaleString('fr-FR')+'</div>'+
             '</div>'+
-            '<span class="'+(sMap[cmd.statut]||'adm-st-attente')+'" style="flex-shrink:0">'+cmd.statut+'</span>'+
+            '<span class="'+(sMap[cmd.statut]||'adm-st-attente')+'" style="flex-shrink:0">'+kmEsc(cmd.statut)+'</span>'+
           '</div>'+
           /* Infos client */
           '<div style="background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;margin-bottom:10px">'+
-            '<div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px">👤 '+cmd.acheteur_nom+'</div>'+
-            '<div style="font-size:12px;color:rgba(255,255,255,.5)">📱 '+cmd.acheteur_telephone+'</div>'+
-            (cmd.notes?'<div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;font-style:italic">📝 '+cmd.notes+'</div>':'')+
+            '<div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px">👤 '+kmEsc(cmd.acheteur_nom)+'</div>'+
+            '<div style="font-size:12px;color:rgba(255,255,255,.5)">📱 '+kmEsc(cmd.acheteur_telephone)+'</div>'+
+            (cmd.notes?'<div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;font-style:italic">📝 '+kmEsc(cmd.notes)+'</div>':'')+
           '</div>'+
           /* Montant */
           '<div style="display:flex;justify-content:space-between;margin-bottom:10px">'+
@@ -6155,10 +6156,10 @@ async function formModifierLivreur(id){
   body.innerHTML=
     '<div class="adm-box">'+
       '<div class="adm-box-title">Modifier le livreur</div>'+
-      '<div class="adm-field"><label class="adm-label">Nom</label><input class="adm-input" id="lve-nom" value="'+(l.nom||'')+'"></div>'+
-      '<div class="adm-field"><label class="adm-label">Téléphone</label><input class="adm-input" id="lve-tel" value="'+(l.telephone||'')+'"></div>'+
+      '<div class="adm-field"><label class="adm-label">Nom</label><input class="adm-input" id="lve-nom" value="'+kmEsc(l.nom||'')+'"></div>'+
+      '<div class="adm-field"><label class="adm-label">Téléphone</label><input class="adm-input" id="lve-tel" value="'+kmEsc(l.telephone||'')+'"></div>'+
       '<div class="adm-field"><label class="adm-label">Zone</label><input class="adm-input" id="lve-zone" value="'+(l.zone_couverture||'')+'"></div>'+
-      '<div class="adm-field"><label class="adm-label">URL Photo</label><input class="adm-input" id="lve-photo" value="'+(l.photo_url||'')+'"></div>'+
+      '<div class="adm-field"><label class="adm-label">URL Photo</label><input class="adm-input" id="lve-photo" value="'+kmEsc(l.photo_url||'')+'"></div>'+
       '<div style="display:flex;gap:10px;margin-top:16px">'+
         '<button class="adm-btn adm-btn-g" id="lve-save">💾 Sauvegarder</button>'+
         '<button class="adm-btn adm-btn-n" onclick="dashLivreurs()">Annuler</button>'+
@@ -6922,7 +6923,7 @@ async function dashVendeurDetail(vid){
       html+='<div style="background:#1a2a1a;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border:1px solid #2a3a2a">'
            +'<div style="flex:1"><div style="font-weight:700;color:#fff">'+kmEsc(p.nom||'Produit')+'</div>'
            +'<div style="font-size:12px;color:#888">'+kmEsc(p.categorie||'')+(p.prix?' · '+p.prix+' FCFA':'')+'</div></div>'
-           +'<span style="color:'+sc+';font-size:12px;font-weight:700">'+p.statut+'</span></div>';
+           +'<span style="color:'+sc+';font-size:12px;font-weight:700">'+kmEsc(p.statut)+'</span></div>';
     });
     html+='</div>';
     body.innerHTML=html;
@@ -7165,7 +7166,7 @@ function buildCommList(comms,filtre){
         ?'<button class="km-paye-btn" data-cid="'+comm.id+'" style="flex:1;padding:8px;background:#0a2a0a;color:#4CAF50;border:1px solid #4CAF50;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif;font-size:13px;font-weight:700">Marquer paye</button>'
         :'<button class="km-due-btn" data-cid="'+comm.id+'" style="flex:1;padding:8px;background:#2a1a0a;color:#E85D24;border:1px solid #E85D24;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif;font-size:13px">Remettre en du</button>')
       +(vTel?'<a href="https://wa.me/'+vTel.replace(/[^0-9]/g,'')+'" target="_blank" style="padding:8px 14px;background:#1a3a1a;color:#25D366;border:1px solid #25D366;border-radius:8px;text-decoration:none;font-size:13px">📱 WA</a>':'')
-      +(isDue?'<button class="km-facture-btn" data-cid="'+comm.id+'" data-vnom="'+(comm.vendeurs&&comm.vendeurs.nom?comm.vendeurs.nom:'')+'" data-vtel="'+vTel+'" data-vmontant="'+Math.round(parseFloat(comm.montant_commission)||0)+'" data-vprod="'+(comm.produit_nom||'')+'" style="padding:8px 12px;background:#1a1000;color:#E8C060;border:1px solid #C49A3C;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif;font-size:12px">🧾 Facture</button>':'')
+      +(isDue?'<button class="km-facture-btn" data-cid="'+comm.id+'" data-vnom="'+kmEsc(comm.vendeurs&&comm.vendeurs.nom?comm.vendeurs.nom:'')+'" data-vtel="'+vTel+'" data-vmontant="'+Math.round(parseFloat(comm.montant_commission)||0)+'" data-vprod="'+(comm.produit_nom||'')+'" style="padding:8px 12px;background:#1a1000;color:#E8C060;border:1px solid #C49A3C;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif;font-size:12px">🧾 Facture</button>':'')
       +'</div>'
       +'</div>';
   });
@@ -7373,7 +7374,7 @@ async function vendeurProduits(){
     var photos=[];
     try{photos=JSON.parse(p.photos||'[]');}catch(e){if(typeof p.photos==='string'&&p.photos.indexOf('http')===0)photos=[p.photos];}
     var ph1=photos[0]||'';
-    var photoHtml=ph1?'<img src="'+ph1+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;margin-right:12px;flex-shrink:0">'
+    var photoHtml=ph1?'<img src="'+kmEsc(ph1)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;margin-right:12px;flex-shrink:0">'
       :'<div style="width:60px;height:60px;background:#2a3a2a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-right:12px;flex-shrink:0">&#128230;</div>';
     var expDate=p.date_expiration?new Date(p.date_expiration).toLocaleDateString('fr-FR'):'—';
     var canEdit=(p.statut==='valid\u00e9'||p.statut==='en_attente');
@@ -7383,9 +7384,9 @@ async function vendeurProduits(){
       +'<div style="flex:1;min-width:0">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">'
       +'<div style="font-weight:700;color:#fff;font-size:14px;flex:1;line-height:1.3">'+kmEsc(p.nom||'Produit')+'</div>'
-      +'<span style="background:'+sb+';color:'+sc+';padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px;white-space:nowrap">'+p.statut+'</span>'
+      +'<span style="background:'+sb+';color:'+sc+';padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px;white-space:nowrap">'+kmEsc(p.statut)+'</span>'
       +'</div>'
-      +'<div style="font-size:12px;color:#888;margin-bottom:4px">'+kmEsc(p.categorie||'\u2014')+(p.prix?' \u00b7 '+(parseFloat(p.prix)||0).toLocaleString('fr-FR')+' FCFA / '+(p.unite||'kg'):'')+'</div>'
+      +'<div style="font-size:12px;color:#888;margin-bottom:4px">'+kmEsc(p.categorie||'\u2014')+(p.prix?' \u00b7 '+(parseFloat(p.prix)||0).toLocaleString('fr-FR')+' FCFA / '+kmEsc(p.unite||'kg'):'')+'</div>'
       +(p.date_expiration?'<div style="font-size:11px;color:#C49A3C">&#9203; Expire le '+expDate+'</div>':'')
       +'</div></div>'
       +(canEdit?'<div style="margin-top:10px;display:flex;gap:8px">'
@@ -8130,10 +8131,10 @@ async function dashBanituriGestion() {
     var stockOk = p.stock !== false;
     html += '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px;margin-bottom:12px">' +
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' +
-      (p.image_url ? '<img src="'+p.image_url+'" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0">' :
+      (p.image_url ? '<img src="'+kmEsc(p.image_url)+'" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0">' :
         '<div style="width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,'+p.couleur+',#0a1206);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">'+p.emoji+'</div>') +
-      '<div style="flex:1"><div style="font-weight:800;color:#C49A3C;font-size:14px">'+p.nom+'</div>' +
-      '<div style="font-size:11px;color:#C8612F;text-transform:uppercase;letter-spacing:.8px">'+p.categorie+'</div>' +
+      '<div style="flex:1"><div style="font-weight:800;color:#C49A3C;font-size:14px">'+kmEsc(p.nom)+'</div>' +
+      '<div style="font-size:11px;color:#C8612F;text-transform:uppercase;letter-spacing:.8px">'+kmEsc(p.categorie)+'</div>' +
       '<div style="font-size:12px;color:rgba(240,237,230,.5);margin-top:2px">'+stars+' '+pNotes.length+' avis</div></div>' +
       '<div style="text-align:right;flex-shrink:0">' +
       '<div style="font-size:14px;font-weight:800;color:#C8612F">'+p.prix.toLocaleString('fr-FR')+' FCFA</div>' +
@@ -8148,7 +8149,7 @@ async function dashBanituriGestion() {
         pNotes.slice(0,3).map(function(n){
           return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)">' +
             '<span style="color:#C8612F;font-size:13px">'+[1,2,3,4,5].map(function(i){return '<span>'+(i<=n.note?'&#9733;':'&#9734;')+'</span>';}).join('')+'</span>' +
-            '<span style="font-size:12px;color:rgba(240,237,230,.55)">'+(n.commentaire||'Sans commentaire')+'</span></div>';
+            '<span style="font-size:12px;color:rgba(240,237,230,.55)">'+kmEsc(n.commentaire||'Sans commentaire')+'</span></div>';
         }).join('') + '</div>'
         : '<div style="font-size:12px;color:rgba(240,237,230,.3);padding:6px 0">Aucun avis.</div>') +
       '</div>';
@@ -8359,15 +8360,15 @@ function kmRenderBanCarousel() {
     h += '<div class="ban-carousel-card" data-banid="' + p.id + '" data-idx="' + (i % prods.length) + '">';
     h += '<div class="ban-carousel-img" style="background:linear-gradient(135deg,' + p.couleur + ',#0a1206)">';
     if (p.image_url) {
-      h += '<img src="' + p.image_url + '" alt="' + p.nom + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:0">';
+      h += '<img src="' + kmEsc(p.image_url) + '" alt="' + kmEsc(p.nom) + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:0">';
     } else {
       h += '<span style="font-size:52px;position:relative;z-index:1">' + p.emoji + '</span>';
     }
     h += '<div class="ban-carousel-prix">' + kmPrixFormat(p.prix) + '</div>';
     h += '</div>';
     h += '<div class="ban-carousel-body">';
-    h += '<div class="ban-carousel-name">' + p.nom + '</div>';
-    h += '<div class="ban-carousel-cat">' + p.categorie.substring(0,28) + '</div>';
+    h += '<div class="ban-carousel-name">' + kmEsc(p.nom) + '</div>';
+    h += '<div class="ban-carousel-cat">' + kmEsc(String(p.categorie||'').substring(0,28)) + '</div>';
     h += '</div></div>';
   });
   track.innerHTML = h;
@@ -8510,7 +8511,7 @@ function kmRenderBqGrid() {
     h += '<div class="ban-bq-card" id="bqcard-' + p.id + '" data-banid="' + p.id + '">';
     h += '<div class="ban-bq-card-top" style="background:linear-gradient(135deg,' + p.couleur + ',#0a1206)">';
     if (p.image_url) {
-      h += '<img src="' + p.image_url + '" alt="' + p.nom + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">';
+      h += '<img src="' + kmEsc(p.image_url) + '" alt="' + kmEsc(p.nom) + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">';
       h += '<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.6) 100%)"></div>';
     } else {
       h += '<span style="font-size:60px;position:relative;z-index:1">' + p.emoji + '</span>';
@@ -8519,11 +8520,11 @@ function kmRenderBqGrid() {
     h += '<div class="ban-bq-card-prix" style="position:relative;z-index:2">' + kmPrixFormat(p.prix) + '</div>';
     h += '</div>';
     h += '<div class="ban-bq-card-body">';
-    h += '<div class="ban-bq-card-name">' + p.nom + '</div>';
-    h += '<div class="ban-bq-card-cat">' + p.categorie + '</div>';
-    h += '<div class="ban-bq-card-desc">' + p.description.substring(0,90) + (p.description.length>90?'…':'') + '</div>';
+    h += '<div class="ban-bq-card-name">' + kmEsc(p.nom) + '</div>';
+    h += '<div class="ban-bq-card-cat">' + kmEsc(p.categorie) + '</div>';
+    h += '<div class="ban-bq-card-desc">' + kmEsc(String(p.description||'').substring(0,90)) + (String(p.description||'').length>90?'…':'') + '</div>';
     h += '<div class="ban-bq-card-tags">';
-    h += '<span class="ban-bq-tag">' + p.presentation + '</span>';
+    h += '<span class="ban-bq-tag">' + kmEsc(p.presentation) + '</span>';
     h += '<span class="ban-bq-tag">⏳ ' + p.duree + '</span>';
     h += '<span class="ban-bq-tag">🌿 100% naturel</span>';
     h += '</div>';
@@ -8566,7 +8567,7 @@ function kmOpenBanProd(id) {
     /* Image hero */
     '<div style="position:relative;height:260px;overflow:hidden;background:linear-gradient(135deg,'+p.couleur+',#060d04)">' +
     (p.image_url
-      ? '<img src="'+p.image_url+'" alt="'+p.nom+'" style="width:100%;height:100%;object-fit:cover">' +
+      ? '<img src="'+kmEsc(p.image_url)+'" alt="'+kmEsc(p.nom)+'" style="width:100%;height:100%;object-fit:cover">' +
         '<div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,#0b1808 100%)"></div>'
       : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:90px">'+p.emoji+'</div>'
     ) +
@@ -8577,8 +8578,8 @@ function kmOpenBanProd(id) {
     '<div style="padding:20px 20px 0">' +
 
     /* Titre + prix */
-    '<div style="font-family:Cormorant Garamond,serif;font-size:26px;font-weight:800;color:#C49A3C;margin-bottom:4px">'+p.nom+'</div>' +
-    '<div style="font-size:11px;font-weight:800;color:#C8612F;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">'+p.categorie+'</div>' +
+    '<div style="font-family:Cormorant Garamond,serif;font-size:26px;font-weight:800;color:#C49A3C;margin-bottom:4px">'+kmEsc(p.nom)+'</div>' +
+    '<div style="font-size:11px;font-weight:800;color:#C8612F;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">'+kmEsc(p.categorie)+'</div>' +
     '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:16px">' +
     '<span style="font-family:Cormorant Garamond,serif;font-size:32px;font-weight:800;color:#C8612F">'+p.prix.toLocaleString('fr-FR')+'</span>' +
     '<span style="font-size:13px;color:rgba(240,237,230,.5)">FCFA / sachet</span>' +
@@ -8587,13 +8588,13 @@ function kmOpenBanProd(id) {
     /* Méta 2x2 */
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">' +
     '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px"><div style="font-size:9px;color:rgba(240,237,230,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Disponibilité</div><div style="font-size:12px;color:#5aaa7a;font-weight:700">✅ Disponible</div></div>' +
-    '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px"><div style="font-size:9px;color:rgba(240,237,230,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Présentation</div><div style="font-size:12px;color:#F0EDE6;font-weight:700">'+p.presentation+'</div></div>' +
+    '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px"><div style="font-size:9px;color:rgba(240,237,230,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Présentation</div><div style="font-size:12px;color:#F0EDE6;font-weight:700">'+kmEsc(p.presentation)+'</div></div>' +
     '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px"><div style="font-size:9px;color:rgba(240,237,230,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Conservation</div><div style="font-size:12px;color:#F0EDE6;font-weight:700">'+p.conservation+' · '+p.duree+'</div></div>' +
     '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px"><div style="font-size:9px;color:rgba(240,237,230,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Naturalité</div><div style="font-size:12px;color:#F0EDE6;font-weight:700">100% naturel</div></div>' +
     '</div>' +
 
     /* Description */
-    '<div style="font-size:13px;color:rgba(240,237,230,.7);line-height:1.75;margin-bottom:16px">'+p.description+'</div>' +
+    '<div style="font-size:13px;color:rgba(240,237,230,.7);line-height:1.75;margin-bottom:16px">'+kmEsc(p.description)+'</div>' +
 
     /* Posologie */
     '<div style="background:rgba(45,106,79,.1);border:1px solid rgba(45,106,79,.25);border-radius:12px;padding:16px;margin-bottom:16px">' +
@@ -8648,12 +8649,12 @@ function kmOpenBanProd(id) {
     KM_BANITURI_PRODUITS.filter(function(x){return x.id!==p.id;}).map(function(op){
       return '<div data-bansugg="'+op.id+'" style="flex:0 0 120px;background:linear-gradient(145deg,#112010,#162515);border:1px solid rgba(196,154,60,.18);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s">' +
       '<div style="height:80px;overflow:hidden;background:linear-gradient(135deg,'+op.couleur+',#060d04);display:flex;align-items:center;justify-content:center;position:relative">' +
-      (op.image_url ? '<img src="'+op.image_url+'" style="width:100%;height:100%;object-fit:cover">' : '<span style="font-size:36px">'+op.emoji+'</span>') +
+      (op.image_url ? '<img src="'+kmEsc(op.image_url)+'" style="width:100%;height:100%;object-fit:cover">' : '<span style="font-size:36px">'+op.emoji+'</span>') +
       '<div style="position:absolute;bottom:4px;right:4px;background:rgba(200,97,47,.9);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px">'+op.prix.toLocaleString('fr-FR')+'</div>' +
       '</div>' +
       '<div style="padding:8px">' +
-      '<div style="font-size:10px;font-weight:800;color:#C49A3C;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+op.nom+'</div>' +
-      '<div style="font-size:9px;color:rgba(240,237,230,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+op.categorie.split(' ')[0]+'</div>' +
+      '<div style="font-size:10px;font-weight:800;color:#C49A3C;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+kmEsc(op.nom)+'</div>' +
+      '<div style="font-size:9px;color:rgba(240,237,230,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+kmEsc(op.categorie.split(' ')[0])+'</div>' +
       '</div></div>';
     }).join('') +
     '</div></div>';
@@ -8761,15 +8762,15 @@ function kmRenderMsMkt() {
   if (m.vendeurs && m.vendeurs.length) {
     vHtml = '<div class="ms-mkt-vendeurs">';
     m.vendeurs.forEach(function(v) {
-      vHtml += '<div class="ms-mkt-vendeur"><div class="ms-mkt-vendeur-ico">' + (v.emoji||'🛒') + '</div><div><div class="ms-mkt-vendeur-name">' + v.nom + '</div><div class="ms-mkt-vendeur-prod">' + v.produit + '</div></div></div>';
+      vHtml += '<div class="ms-mkt-vendeur"><div class="ms-mkt-vendeur-ico">' + (v.emoji||'🛒') + '</div><div><div class="ms-mkt-vendeur-name">' + kmEsc(v.nom) + '</div><div class="ms-mkt-vendeur-prod">' + kmEsc(v.produit) + '</div></div></div>';
     });
     vHtml += '</div>';
   }
   var waMsg = 'Bonjour KassanMou, je suis intéressé(e) par le marché de la semaine : ' + m.titre + '. Merci.';
   body.innerHTML =
     '<div class="ms-mkt-active">' +
-    '<div class="ms-mkt-active-title">' + m.titre + '</div>' +
-    '<div class="ms-mkt-active-desc">' + m.description + '</div>' +
+    '<div class="ms-mkt-active-title">' + kmEsc(m.titre) + '</div>' +
+    '<div class="ms-mkt-active-desc">' + kmEsc(m.description) + '</div>' +
     vHtml +
     '<button class="ms-mkt-btn" id="ms-mkt-order">Commander sur WhatsApp →</button>' +
     '</div>';
@@ -9069,10 +9070,10 @@ function renderFeaturedStrip(){
       '</div>' +
       '<div class="fcard-body">' +
         '<div class="fcard-cat">'+p.catLbl+'</div>' +
-        '<div class="fcard-name">'+p.nom+'</div>' +
-        '<div class="fcard-seller">'+p.vendeur+'</div>' +
+        '<div class="fcard-name">'+kmEsc(p.nom)+'</div>' +
+        '<div class="fcard-seller">'+kmEsc(p.vendeur)+'</div>' +
         '<div class="fcard-footer">' +
-          '<div><div class="fcard-price">'+p.prix.toLocaleString('fr-FR')+'</div><div class="fcard-unit">FCFA · '+p.unite+'</div></div>' +
+          '<div><div class="fcard-price">'+p.prix.toLocaleString('fr-FR')+'</div><div class="fcard-unit">FCFA · '+kmEsc(p.unite)+'</div></div>' +
           '<a class="btn-fcard" href="'+waLinkPremium(p)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Contacter</a>' +
         '</div>' +
       '</div>' +
@@ -9228,8 +9229,8 @@ function kmRenderTrackResult(cmds, box, titre){
     html+='<div style="background:rgba(255,255,255,.04);border:1.5px solid '+st.color+'30;border-left:4px solid '+st.color+';border-radius:var(--rl);padding:16px;margin-bottom:12px">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
       +'<div>'
-      +'<div style="font-size:11px;color:var(--Mu);font-family:JetBrains Mono,monospace;letter-spacing:.06em;margin-bottom:4px">'+(cmd.reference||'—')+'</div>'
-      +'<div style="font-size:15px;font-weight:700;color:var(--S)">'+(cmd.produit_nom||'Produit')+(cmd.quantite>1?' × '+cmd.quantite:'')+'</div>'
+      +'<div style="font-size:11px;color:var(--Mu);font-family:JetBrains Mono,monospace;letter-spacing:.06em;margin-bottom:4px">'+kmEsc(cmd.reference||'—')+'</div>'
+      +'<div style="font-size:15px;font-weight:700;color:var(--S)">'+kmEsc(cmd.produit_nom||'Produit')+(cmd.quantite>1?' × '+cmd.quantite:'')+'</div>'
       +'<div style="font-size:12px;color:var(--Mu);margin-top:2px">'+ d +'</div>'
       +'</div>'
       +'<div style="text-align:right">'
@@ -9246,7 +9247,7 @@ function kmRenderTrackResult(cmds, box, titre){
       +'</div>'
       /* Détails */
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">'
-      +(cmd.acheteur_nom?'<div><span style="color:var(--Mu)">Acheteur</span><br><strong style="color:var(--S)">'+(cmd.acheteur_nom)+'</strong></div>':'')
+      +(cmd.acheteur_nom?'<div><span style="color:var(--Mu)">Acheteur</span><br><strong style="color:var(--S)">'+kmEsc(cmd.acheteur_nom)+'</strong></div>':'')
       +(cmd.mode_livraison?'<div><span style="color:var(--Mu)">Livraison</span><br><strong style="color:var(--S)">'+(cmd.mode_livraison)+'</strong></div>':'')
       +(cmd.mode_paiement?'<div><span style="color:var(--Mu)">Paiement</span><br><strong style="color:var(--S)">'+(cmd.mode_paiement)+'</strong></div>':'')
       +(cmd.livreur_nom?'<div><span style="color:var(--Mu)">Livreur</span><br><strong style="color:var(--S)">🛵 '+(cmd.livreur_nom)+'</strong></div>':'')
@@ -9326,20 +9327,20 @@ function renderProdsPremium(){
 
   grid.innerHTML = list.map(function(p,i){
     return '<div class="pc-premium'+(p.vedette?' vedette-card':'')+'" style="animation-delay:'+(i*.05)+'s" onclick="openDetailSheet(\''+p.id+'\')">' +
-      '<div class="pthumb-premium" style="overflow:hidden;position:relative">'+(kmGetPhoto(p.photos)?'<img src="'+kmGetPhoto(p.photos)+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">':'')+p.emoji +
+      '<div class="pthumb-premium" style="overflow:hidden;position:relative">'+(kmGetPhoto(p.photos)?'<img src="'+kmEsc(kmGetPhoto(p.photos))+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">':'')+p.emoji +
         '<div class="pdispo-dot '+(p.dispo==='commande'?'cmd':'ok')+'"></div>' +
         (p.vedette ? '<div class="vedette-badge-card">★ Vedette</div>' : '') +
       '</div>' +
       '<div class="pbody-premium">' +
         '<div class="pcat-premium">'+p.catLbl+'</div>' +
-        '<div class="pnm-premium">'+p.nom+'</div>' +
-        '<div class="porg-premium">'+p.vendeur+' '+badgePremiumHtml(p.badge,true)+'</div>' +
+        '<div class="pnm-premium">'+kmEsc(p.nom)+'</div>' +
+        '<div class="porg-premium">'+kmEsc(p.vendeur)+' '+badgePremiumHtml(p.badge,true)+'</div>' +
         '<div style="font-size:11px;margin:3px 0 4px">' + kmStarsHtml((_kmNotes[p.id]||{moy:0}).moy, (_kmNotes[p.id]||{nb:0}).nb) + '</div>' +
         (p.is_phare?'<span style="font-size:10px;background:linear-gradient(135deg,#5C1E08,#C8612F);color:#fff;padding:2px 9px;border-radius:20px;font-weight:800;margin-right:4px">⭐ Produit Phare</span>':'')+
         (p.produit_frais?'<span style="font-size:10px;background:#1a3a4a;color:#7dd3fc;padding:2px 7px;border-radius:20px;font-weight:700;margin-right:4px">❄ Frais</span>':'')+
         (p.livraison_interville?'<span style="font-size:10px;background:#1a2a1a;color:#86efac;padding:2px 7px;border-radius:20px;font-weight:700">🚌 Inter-villes</span>':'')+
         '<div class="pfooter-premium">' +
-          '<div><div class="pprice-premium">'+p.prix.toLocaleString('fr-FR')+'</div><div class="punit-premium">FCFA · '+p.unite+'</div></div>' +
+          '<div><div class="pprice-premium">'+p.prix.toLocaleString('fr-FR')+'</div><div class="punit-premium">FCFA · '+kmEsc(p.unite)+'</div></div>' +
           '<a class="btn-pwa" href="'+waLinkPremium(p)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="WhatsApp">' +
             '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.122 1.533 5.854L0 24l6.335-1.511A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 01-5.034-1.388l-.36-.214-3.762.897.944-3.658-.236-.374A9.817 9.817 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>' +
           '</a>' +
@@ -9445,21 +9446,21 @@ function kmBuildCarousel(p){
   }
   if(photos.length===1){
     return '<div style="width:100%;height:220px;border-radius:14px;overflow:hidden;margin-bottom:14px;background:#000">'
-      +'<img src="'+photos[0]+'" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.innerHTML=\''+p.emoji+'\'">'
+      +'<img src="'+kmEsc(photos[0])+'" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.innerHTML=\''+p.emoji+'\'">'
       +'</div>';
   }
   /* Multi-photos : carousel */
   var uid='kmc-'+(p.id||Date.now());
   var mainImgs=photos.map(function(ph,i){
     return '<div class="km-cs-slide"' +(i>0?' style="display:none"':'')+ '>'  
-      +'<img src="'+ph+'" style="width:100%;height:220px;object-fit:cover">'
+      +'<img src="'+kmEsc(ph)+'" style="width:100%;height:220px;object-fit:cover">'
       +'</div>';
   }).join('');
   var dots=photos.map(function(_,i){
     return '<button class="km-cs-dot' +(i===0?' active':'')+'" data-idx="'+i+'" style="width:8px;height:8px;border-radius:50%;border:none;cursor:pointer;padding:0;background:'+(i===0?'#C8612F':'rgba(255,255,255,.35)')+';transition:background .2s"></button>';
   }).join('');
   var thumbs=photos.map(function(ph,i){
-    return '<img src="'+ph+'" data-idx="'+i+'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(i===0?'#C8612F':'transparent')+';opacity:'+(i===0?'1':'.6')+';transition:all .2s;flex-shrink:0">';
+    return '<img src="'+kmEsc(ph)+'" data-idx="'+i+'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid '+(i===0?'#C8612F':'transparent')+';opacity:'+(i===0?'1':'.6')+';transition:all .2s;flex-shrink:0">';
   }).join('');
   return '<div id="'+uid+'" style="margin-bottom:14px">'
     +'<div style="position:relative;border-radius:14px;overflow:hidden;background:#000;height:220px">'
@@ -9529,19 +9530,19 @@ function renderDetailStep1(p){
 
     '<div class="dsheet-body">' +
       '<div class="dsheet-badges">'+badgePremiumHtml(p.badge)+(p.vedette?'<span class="vbp p">★ En vedette</span>':'')+'</div>' +
-      '<div class="dsheet-name">'+p.nom+'</div>' +
+      '<div class="dsheet-name">'+kmEsc(p.nom)+'</div>' +
       '<div class="dsheet-price-row">' +
         '<div class="dsheet-price">'+p.prix.toLocaleString('fr-FR')+'</div>' +
-        '<div class="dsheet-unit">FCFA / '+p.unite+'</div>' +
+        '<div class="dsheet-unit">FCFA / '+kmEsc(p.unite)+'</div>' +
         (p.neg ? '<span class="dsheet-neg">Négociable</span>' : '') +
       '</div>' +
       '<div class="dsheet-meta">' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Disponibilité</div><div class="dsheet-mv">'+dispoLbl+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Délai livraison</div><div class="dsheet-mv">⏱ '+p.delai+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Catégorie</div><div class="dsheet-mv">'+p.catLbl+'</div></div>' +
-        '<div class="dsheet-mi"><div class="dsheet-ml">Zone vendeur</div><div class="dsheet-mv">📍 '+p.zone+'</div></div>' +
+        '<div class="dsheet-mi"><div class="dsheet-ml">Zone vendeur</div><div class="dsheet-mv">📍 '+kmEsc(p.zone)+'</div></div>' +
       '</div>' +
-      '<div class="dsheet-desc">'+p.desc+'</div>' +
+      '<div class="dsheet-desc">'+kmEsc(p.desc)+'</div>' +
       /* v50 — notation */
       '<div style="margin:14px 0;padding:12px;background:rgba(200,97,47,.06);border:1.5px solid rgba(200,97,47,.18);border-radius:var(--rm)">' +
         '<div style="font-size:13px;font-weight:700;color:var(--S);margin-bottom:8px">Évaluation du produit</div>' +
@@ -9561,7 +9562,7 @@ function renderDetailStep1(p){
       '</div>' +
       '<div class="dsheet-vendor">' +
         '<div class="dsheet-vav">'+p.emoji+'</div>' +
-        '<div><div class="dsheet-vnm">'+p.vendeur+'</div><div class="dsheet-vz">📍 '+p.zone+'</div></div>' +
+        '<div><div class="dsheet-vnm">'+kmEsc(p.vendeur)+'</div><div class="dsheet-vz">📍 '+kmEsc(p.zone)+'</div></div>' +
         badgePremiumHtml(p.badge) +
       '</div>' +
       '<div style="background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.25);border-radius:var(--rm);padding:12px;margin:14px 0;font-size:12.5px;color:#15803d;line-height:1.6">' +
@@ -9624,7 +9625,7 @@ function renderDetailStep2(p){
     '<div class="order-progress"><div class="op-step done"></div><div class="op-step active"></div><div class="op-step"></div></div>' +
     '<div class="dsheet-body">' +
       '<div style="font-family:\'Cormorant Garamond\',serif;font-size:1.4rem;font-weight:800;color:var(--S);margin-bottom:4px">Votre commande</div>' +
-      '<div style="font-size:12px;color:var(--Mu);margin-bottom:16px">'+p.emoji+' '+p.nom+' · <strong style="color:var(--T)">'+p.prix.toLocaleString('fr-FR')+' FCFA</strong> / '+p.unite+'</div>' +
+      '<div style="font-size:12px;color:var(--Mu);margin-bottom:16px">'+p.emoji+' '+kmEsc(p.nom)+' · <strong style="color:var(--T)">'+p.prix.toLocaleString('fr-FR')+' FCFA</strong> / '+kmEsc(p.unite)+'</div>' +
 
       '<div class="fg"><label style="font-size:13px;font-weight:700;color:var(--S)">Votre nom complet</label>' +
         '<input id="order-nom" placeholder="Ex: Moussa Abdoulaye" style="border:1.5px solid var(--B);border-radius:var(--rs);padding:11px 13px;font-size:14px;width:100%;font-family:\'Outfit\',sans-serif;outline:none;transition:border-color .15s" onfocus="this.style.borderColor=\'var(--O)\'" onblur="this.style.borderColor=\'var(--B)\'"></div>' +
@@ -10091,11 +10092,11 @@ function renderDetailStep3(p, client){
 
       /* Résumé produit avec photo */
       '<div style="display:flex;align-items:center;gap:12px;background:var(--SD);border-radius:var(--rm);padding:12px;margin-bottom:12px">' +
-        (photoUrl ? '<img src="'+photoUrl+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0">' : '<div style="width:60px;height:60px;border-radius:8px;background:var(--PC);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">'+p.emoji+'</div>') +
+        (photoUrl ? '<img src="'+kmEsc(photoUrl)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0">' : '<div style="width:60px;height:60px;border-radius:8px;background:var(--PC);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">'+p.emoji+'</div>') +
         '<div>' +
-          '<div style="font-weight:700;font-size:14px;color:var(--S)">'+p.nom+'</div>' +
-          '<div style="font-size:13px;color:var(--T)">'+p.prix.toLocaleString('fr-FR')+' FCFA / '+p.unite+'</div>' +
-          '<div style="font-size:12px;color:var(--Mu)">'+p.vendeur+' · '+p.zone+'</div>' +
+          '<div style="font-weight:700;font-size:14px;color:var(--S)">'+kmEsc(p.nom)+'</div>' +
+          '<div style="font-size:13px;color:var(--T)">'+p.prix.toLocaleString('fr-FR')+' FCFA / '+kmEsc(p.unite)+'</div>' +
+          '<div style="font-size:12px;color:var(--Mu)">'+kmEsc(p.vendeur)+' · '+kmEsc(p.zone)+'</div>' +
         '</div>' +
       '</div>' +
 
@@ -10105,21 +10106,21 @@ function renderDetailStep3(p, client){
         '<div style="display:flex;align-items:center;gap:10px">' +
           '<div style="width:44px;height:44px;border-radius:50%;background:var(--Ok);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">'+livreur.emoji+'</div>' +
           '<div style="flex:1">' +
-            '<div style="font-weight:700;font-size:14px;color:var(--S)">'+livreur.nom+'</div>' +
-            '<div style="font-size:12px;color:var(--Mu);margin-top:1px">📍 '+livreur.zone+'</div>' +
+            '<div style="font-weight:700;font-size:14px;color:var(--S)">'+kmEsc(livreur.nom)+'</div>' +
+            '<div style="font-size:12px;color:var(--Mu);margin-top:1px">📍 '+kmEsc(livreur.zone)+'</div>' +
           '</div>' +
-          '<a href="tel:'+livreur.tel.replace(/[^0-9+]/g,'')+'" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--O);color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;flex-shrink:0">' +
+          '<a href="tel:'+kmEsc(livreur.tel).replace(/[^0-9+]/g,'')+'" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--O);color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;flex-shrink:0">' +
             '<span style="font-size:16px">📞</span>' +
             '<span style="font-size:10px;font-weight:700">Appeler</span>' +
           '</a>' +
         '</div>' +
         '<div style="margin-top:8px;padding:8px 10px;background:rgba(45,90,27,.07);border-radius:8px;font-size:12px;color:var(--Od)">' +
-          '📱 Numéro direct : <strong>'+livreur.telDisplay+'</strong> — Contactez votre livreur directement pour l\'heure et le lieu.' +
+          '📱 Numéro direct : <strong>'+kmEsc(livreur.telDisplay)+'</strong> — Contactez votre livreur directement pour l\'heure et le lieu.' +
         '</div>' +
       '</div>' +
 
       '<div class="conf-box">' +
-        '<div class="conf-row"><span>Client</span><span style="font-weight:600">'+client.nom+'</span></div>' +
+        '<div class="conf-row"><span>Client</span><span style="font-weight:600">'+kmEsc(client.nom)+'</span></div>' +
         '<div class="conf-row"><span>WhatsApp</span><span>'+client.tel+'</span></div>' +
         '<div class="conf-row"><span>Paiement</span><span style="color:var(--O);font-weight:600">'+payName+'</span></div>' +
         '<div class="conf-row"><span>Livraison ('+kmFormatTypeLivraison(_typeLivr)+')</span><span style="color:var(--O)">'+_fraisLivr.toLocaleString('fr-FR')+' FCFA</span></div>' +
@@ -10214,12 +10215,12 @@ function renderLivreursPage(){
     return '<div class="livreur-card" style="animation-delay:'+(i*.08)+'s">' +
       '<div class="livreur-avatar">'+l.emoji+'</div>' +
       '<div class="livreur-info">' +
-        '<div class="livreur-name">'+l.nom+'</div>' +
-        '<div class="livreur-zone">📍 '+l.zone+'</div>' +
+        '<div class="livreur-name">'+kmEsc(l.nom)+'</div>' +
+        '<div class="livreur-zone">📍 '+kmEsc(l.zone)+'</div>' +
         '<div class="livreur-status '+(l.statut==='dispo'?'dispo':'busy')+'">'+(l.statut==='dispo'?'Disponible':'Occupé')+'</div>' +
       '</div>' +
       '<div class="livreur-actions">' +
-        '<a href="tel:'+l.tel+'" class="btn-livreur-call">📞 Appeler</a>' +
+        '<a href="tel:'+kmEsc(l.tel)+'" class="btn-livreur-call">📞 Appeler</a>' +
         '<a href="'+waUrl+'" target="_blank" class="btn-livreur-wa-s">' +
           '<svg viewBox="0 0 24 24" width="13" height="13" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.122 1.533 5.854L0 24l6.335-1.511A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 01-5.034-1.388l-.36-.214-3.762.897.944-3.658-.236-.374A9.817 9.817 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>' +
           'WhatsApp' +
@@ -10424,6 +10425,8 @@ async function kmLoadProduits() {
     var res = await kmDB.from('produits')
       .select('*, vendeurs_public(nom)')
       .eq('statut',String.fromCharCode(118,97,108,105,100,233))
+      /* v65d — une publication expirée n'est plus affichée */
+      .or('date_expiration.is.null,date_expiration.gte.'+new Date().toISOString())
       .order('date_validation',{ascending:false});
 
     if (res.error) { console.warn('[KM-DB]', res.error.message); return Promise.resolve(); }
@@ -11022,14 +11025,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v65c — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v65d — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=65c')
+      navigator.serviceWorker.register('/sw.js?v=65d')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v65c enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v65d enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -11197,11 +11200,11 @@ function kmRenderBanituri() {
     h += '<div class="ban-prix-badge">' + kmPrixFormat(p.prix) + '</div>';
     h += '</div>';
     h += '<div class="ban-card-body">';
-    h += '<div class="ban-card-name">' + p.nom + '</div>';
-    h += '<div class="ban-card-cat">' + p.categorie + '</div>';
-    h += '<div class="ban-card-desc">' + p.description.substring(0, 100) + (p.description.length > 100 ? '…' : '') + '</div>';
+    h += '<div class="ban-card-name">' + kmEsc(p.nom) + '</div>';
+    h += '<div class="ban-card-cat">' + kmEsc(p.categorie) + '</div>';
+    h += '<div class="ban-card-desc">' + kmEsc(String(p.description||'').substring(0, 100)) + (String(p.description||'').length > 100 ? '…' : '') + '</div>';
     h += '<div class="ban-card-info">';
-    h += '<span class="ban-tag">' + p.presentation + '</span>';
+    h += '<span class="ban-tag">' + kmEsc(p.presentation) + '</span>';
     h += '<span class="ban-tag">⏳ ' + p.duree + '</span>';
     h += '</div>';
     h += '<div class="ban-card-actions">';
@@ -11269,15 +11272,15 @@ function kmOpenBanituri(id) {
   if (!c) return;
   var posLines = p.posologie.replace(/\n/g, '<br>');
   c.innerHTML =
-    '<div class="ban-modal-title">' + p.nom + '</div>' +
-    '<div class="ban-modal-cat">' + p.categorie + '</div>' +
-    '<div class="ban-modal-desc">' + p.description + '</div>' +
+    '<div class="ban-modal-title">' + kmEsc(p.nom) + '</div>' +
+    '<div class="ban-modal-cat">' + kmEsc(p.categorie) + '</div>' +
+    '<div class="ban-modal-desc">' + kmEsc(p.description) + '</div>' +
     '<div class="ban-posologie">' +
     '<div class="ban-posologie-title">🧪 Posologie</div>' +
     '<div class="ban-posologie-text">' + posLines + '</div>' +
     '</div>' +
     '<div class="ban-modal-specs">' +
-    '<div class="ban-spec"><div class="ban-spec-lbl">Pr\u00e9sentation</div><div class="ban-spec-val">' + p.presentation + '</div></div>' +
+    '<div class="ban-spec"><div class="ban-spec-lbl">Pr\u00e9sentation</div><div class="ban-spec-val">' + kmEsc(p.presentation) + '</div></div>' +
     '<div class="ban-spec"><div class="ban-spec-lbl">Conservation</div><div class="ban-spec-val">' + p.conservation + '</div></div>' +
     '<div class="ban-spec"><div class="ban-spec-lbl">Dur\u00e9e de conservation</div><div class="ban-spec-val">' + p.duree + '</div></div>' +
     '<div class="ban-spec"><div class="ban-spec-lbl">Naturalit\u00e9</div><div class="ban-spec-val">100% naturel</div></div>' +
@@ -11355,7 +11358,7 @@ function kmRenderMarche() {
       vendeursHtml +=
         '<div class="ms-vendeur-card">' +
         '<div class="ms-vendeur-ico">' + (v.emoji || '🛒') + '</div>' +
-        '<div><div class="ms-vendeur-name">' + v.nom + '</div><div class="ms-vendeur-prod">' + v.produit + '</div></div>' +
+        '<div><div class="ms-vendeur-name">' + kmEsc(v.nom) + '</div><div class="ms-vendeur-prod">' + kmEsc(v.produit) + '</div></div>' +
         '</div>';
     });
     vendeursHtml += '</div>';
@@ -11366,8 +11369,8 @@ function kmRenderMarche() {
   body.innerHTML =
     '<div class="ms-week-card">' +
     '<div class="ms-week-label">🔥 En cours</div>' +
-    '<div class="ms-week-title">' + m.titre + '</div>' +
-    '<div class="ms-week-desc">' + m.description + '</div>' +
+    '<div class="ms-week-title">' + kmEsc(m.titre) + '</div>' +
+    '<div class="ms-week-desc">' + kmEsc(m.description) + '</div>' +
     vendeursHtml +
     '<div class="ms-cta-row">' +
     '<button class="ms-cta-btn" id="ms-btn-order">Commander sur WhatsApp \u2192</button>' +
