@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v66-kassanmou-2026">
+<meta name="km-version" content="v67-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -38,8 +38,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;0,800;1,600&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{
   --T:#C84B2F;--Td:#A33820;--Tl:#FDF0EC;--Tm:#E07055;
@@ -3057,308 +3057,6 @@ select.adm-input option{background:#0F1F0A;color:#fff}
     <button id="btn-search"></button>
   </div>
 </div>
-
-<!-- ═══════════════════════════════════
-     PAGE LIVRAISON
-═══════════════════════════════════ -->
-<div class="page" id="page-livraison">
-  <div class="livraison-page">
-
-    <!-- Hero logistique -->
-    <div class="livraison-hero">
-      <div class="lh-icon">📦</div>
-      <div class="lh-title">Service de Livraison</div>
-      <span class="lh-price" style="font-size:1.3rem;letter-spacing:.02em">Kassan'Mou Logistics</span>
-      <div class="lh-zone" style="margin-top:8px">
-        <span style="margin-right:12px">📍 Niamey &amp; agglomération</span>
-        <span>🚌 Inter-villes sur demande</span>
-      </div>
-    </div>
-
-    <!-- Process client -->
-    <div class="livraison-how" style="background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)">
-      <div style="font-weight:800;font-size:15px;color:#1a2a1a;margin-bottom:16px">
-        🔄 Comment fonctionne la livraison ?
-      </div>
-      <div class="lhow-steps">
-        <div class="lhow-step">
-          <div class="lhow-num">1</div>
-          <div class="lhow-text">Choisissez votre produit sur le <strong>Marché</strong> et passez commande</div>
-        </div>
-        <div class="lhow-step">
-          <div class="lhow-num">2</div>
-          <div class="lhow-text">Sélectionnez votre <strong>mode de paiement</strong> — en ligne ou à la livraison</div>
-        </div>
-        <div class="lhow-step">
-          <div class="lhow-num">3</div>
-          <div class="lhow-text">Notre système vous <strong>attribue automatiquement</strong> un livreur disponible dans votre zone</div>
-        </div>
-        <div class="lhow-step">
-          <div class="lhow-num">4</div>
-          <div class="lhow-text">Vous recevez le <strong>nom et le numéro direct</strong> de votre livreur — contactez-le à tout moment</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tarifs -->
-    <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)">
-      <div style="font-weight:800;font-size:14px;color:#1a2a1a;margin-bottom:14px">💰 Tarifs de livraison</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div style="background:linear-gradient(135deg,#0F1F0A,#1a3a1a);border-radius:12px;padding:16px;text-align:center">
-          <div style="font-size:1.4rem;font-weight:800;color:#C49A3C;font-family:'Cormorant Garamond',serif">1 000 FCFA</div>
-          <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">Livraison locale</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">Niamey &amp; agglomération</div>
-        </div>
-        <div style="background:linear-gradient(135deg,#1a1400,#2a2000);border-radius:12px;padding:16px;text-align:center">
-          <div style="font-size:1.1rem;font-weight:800;color:#C49A3C;font-family:'Cormorant Garamond',serif">Sur devis</div>
-          <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px">Inter-villes</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">Via compagnies de transport</div>
-        </div>
-      </div>
-      <div style="margin-top:12px;padding:10px 14px;background:rgba(45,106,79,.08);border-radius:10px;border-left:3px solid #2d6a4f;font-size:12px;color:#1a3a2a;line-height:1.7">
-        💳 <strong>Paiement en ligne :</strong> le règlement s'effectue avant la prise en charge.<br>
-        💵 <strong>Cash à la livraison :</strong> vous réglez directement le livreur à réception.
-      </div>
-    </div>
-
-    <!-- Nos livreurs -->
-    <div style="font-weight:800;font-size:16px;color:#1a2a1a;margin:20px 0 12px">Nos livreurs partenaires</div>
-    <div id="livraison-list" style="display:flex;flex-direction:column;gap:10px"></div>
-
-    <!-- Inter-villes -->
-    <div style="background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)">
-      <div style="font-weight:800;font-size:14px;color:#1a2a1a;margin-bottom:10px">🚌 Expédition inter-villes</div>
-      <div style="font-size:13px;color:#555;line-height:1.8;margin-bottom:14px">
-        Pour les expéditions hors Niamey, Kassan'Mou coordonne l'acheminement via les compagnies de transport partenaires. Les frais sont à la charge de l'acheteur et confirmés au moment de la commande.
-      </div>
-      <a href="https://wa.me/22799851532?text=Bonjour%20Kassan'Mou%2C%20je%20souhaite%20organiser%20une%20exp%C3%A9dition%20inter-villes"
-         target="_blank"
-         style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;background:#25D366;color:#fff;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none">
-        📱 Organiser une expédition
-      </a>
-    </div>
-
-  </div>
-</div>
-
-<div class="page" id="page-focal">
-  <section class="sec">
-    <div class="sin">
-      <div class="focal-hero">
-        <div style="position:relative;z-index:1">
-          <div class="stag" style="color:rgba(255,255,255,.5)">Représentants officiels</div>
-          <div class="focal-title">Devenez <em>Point Focal</em><br>Kassan'Mou</div>
-          <p class="focal-desc">Un Point Focal est un intermédiaire officiel lié à Kassan'Mou par contrat. Vous n'êtes pas vendeur — vous facilitez les mises en relation entre producteurs/transformateurs et acheteurs (locaux ou internationaux), et vous percevez une commission sur chaque transaction réalisée grâce à vous.</p>
-          <div class="focal-gains">
-            <div class="focal-gi"><span>💰</span><span>Commission 5–15% sur chaque vente facilitée</span></div>
-            <div class="focal-gi"><span>🗺️</span><span>Exclusivité territoriale dans votre zone</span></div>
-            <div class="focal-gi"><span>📋</span><span>Contrat clair signé avec Kassan'Mou</span></div>
-            <div class="focal-gi"><span>🎓</span><span>Formation gratuite · Outils fournis</span></div>
-          </div>
-          <div class="focal-clarif">
-            <div class="focal-clarif-title">⚠️ Point Focal ≠ Vendeur</div>
-            <div class="focal-clarif-txt">Le Point Focal ne publie pas de produits à vendre. Son rôle est de <strong>trouver des vendeurs et des acheteurs</strong>, de faciliter les transactions, d'être présent sur le terrain dans sa région ou son pays. Nous cherchons notamment des Points Focaux à l'extérieur du Niger (Burkina, France, Finlande…) pour développer notre réseau acheteurs.</div>
-          </div>
-        </div>
-        <div class="focal-box">
-          <div><div class="focal-num">15%</div><div class="focal-numl">Commission max</div></div>
-          <button class="focal-cta" id="btn-focal-apply">Postuler Point Focal</button>
-          <div class="focal-note">Contrat signé · Pas d'investissement · Formation incluse</div>
-        </div>
-      </div>
-
-      <!-- Qui est Point Focal idéal -->
-      <div class="stag">Profil recherché</div>
-      <h2 class="sh2" style="margin-bottom:1.5rem">Qui peut être Point Focal ?</h2>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:3rem">
-        <div style="background:var(--W);border-radius:var(--rl);border:1px solid var(--B);padding:22px">
-          <div style="font-size:2rem;margin-bottom:10px">🇧🇫</div>
-          <div style="font-size:15px;font-weight:700;color:var(--S);margin-bottom:6px">Point Focal Pays</div>
-          <div style="font-size:13px;color:var(--Mu);line-height:1.7">Représentez Kassan'Mou au Burkina, Mali, Sénégal, Ghana... Développez le réseau de producteurs et acheteurs dans votre pays.</div>
-        </div>
-        <div style="background:var(--W);border-radius:var(--rl);border:1px solid var(--B);padding:22px">
-          <div style="font-size:2rem;margin-bottom:10px">🌍</div>
-          <div style="font-size:15px;font-weight:700;color:var(--S);margin-bottom:6px">Point Focal Europe</div>
-          <div style="font-size:13px;color:var(--Mu);line-height:1.7">Basé en France, Finlande, Allemagne… Identifiez les acheteurs européens, facilitez les négociations et touchez une commission à chaque importation.</div>
-        </div>
-        <div style="background:var(--W);border-radius:var(--rl);border:1px solid var(--B);padding:22px">
-          <div style="font-size:2rem;margin-bottom:10px">📱</div>
-          <div style="font-size:15px;font-weight:700;color:var(--S);margin-bottom:6px">Point Focal Local</div>
-          <div style="font-size:13px;color:var(--Mu);line-height:1.7">Dans une ville du Niger. Aide les producteurs locaux à s'inscrire sur la plateforme, à photographier leurs produits et à finaliser leurs ventes. Commission sur adhésion ET sur ventes.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ═══════════════════════════════════
-     PAGE SUIVI
-═══════════════════════════════════ -->
-<div class="page" id="page-tracking">
-  <section class="sec">
-    <div class="sin">
-      <div class="stag">Logistique</div>
-      <h2 class="sh2">Suivi de Commande</h2>
-      <p class="sp" style="margin-bottom:1.5rem">Entrez votre référence de commande pour voir le statut en temps réel.</p>
-      <div style="max-width:640px;margin:0 auto">
-        <!-- Recherche par référence -->
-        <div style="display:flex;gap:10px;margin-bottom:12px">
-          <input id="track-inp" placeholder="Ex: KM-ABC123" maxlength="20"
-            style="flex:1;padding:14px 16px;border-radius:var(--rl);border:1.5px solid var(--B);background:rgba(255,255,255,.06);color:var(--S);font-size:15px;font-family:'JetBrains Mono',monospace;outline:none;letter-spacing:.05em"
-            onkeydown="if(event.key==='Enter')kmSuivreCommande()">
-          <button onclick="kmSuivreCommande()"
-            style="padding:14px 24px;border-radius:var(--rl);background:var(--O);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif;white-space:nowrap">Suivre</button>
-        </div>
-        <!-- Recherche par téléphone -->
-        <div style="font-size:12px;color:var(--Mu);margin-bottom:6px;text-align:center">ou</div>
-        <div style="display:flex;gap:10px;margin-bottom:20px">
-          <input id="track-tel" placeholder="Votre numéro de téléphone" maxlength="20"
-            style="flex:1;padding:12px 16px;border-radius:var(--rl);border:1.5px solid var(--B);background:rgba(255,255,255,.04);color:var(--S);font-size:14px;font-family:Outfit,sans-serif;outline:none"
-            onkeydown="if(event.key==='Enter')kmSuivreParTel()">
-          <button onclick="kmSuivreParTel()"
-            style="padding:12px 20px;border-radius:var(--rl);background:rgba(255,255,255,.08);color:var(--S);border:1.5px solid var(--B);font-size:13px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif;white-space:nowrap">Mes commandes</button>
-        </div>
-        <div id="track-result" style="min-height:80px"></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ═══════════════════════════════════
-     PAGE COMMENT ÇA MARCHE
-═══════════════════════════════════ -->
-<div class="page" id="page-how">
-
-<style>
-#page-how{background:#07100C}
-.how-s{padding:3rem 1.5rem;max-width:900px;margin:0 auto}
-.how-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:800;color:#fff;line-height:1.1;margin-bottom:.6rem}
-.how-h1 em{font-style:normal;background:linear-gradient(135deg,#C49A3C,#E8C060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.how-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--G);margin-bottom:.8rem;font-weight:700}
-.how-lead{font-size:15px;color:rgba(255,255,255,.5);line-height:1.8;margin-bottom:2.5rem;max-width:600px}
-.how-block{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:28px;margin-bottom:20px}
-.how-block-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:8px}
-.how-block-sub{font-size:13px;color:rgba(255,255,255,.5);line-height:1.8;margin-bottom:16px}
-.how-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
-.how-step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;flex-shrink:0}
-.how-step-body{flex:1}
-.how-step-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px}
-.how-step-desc{font-size:13px;color:rgba(255,255,255,.45);line-height:1.6}
-.how-prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
-.how-prod-card{background:rgba(196,154,60,.08);border:1px solid rgba(196,154,60,.2);border-radius:14px;padding:16px;text-align:center}
-.how-prod-ico{font-size:2rem;margin-bottom:8px}
-.how-prod-nm{font-size:14px;font-weight:700;color:var(--G);margin-bottom:4px}
-.how-prod-dest{font-size:12px;color:rgba(255,255,255,.4)}
-.how-proto{background:rgba(45,90,27,.12);border:1px solid rgba(45,90,27,.3);border-radius:14px;padding:16px;margin-top:14px}
-.how-proto-title{font-size:13px;font-weight:700;color:var(--G);margin-bottom:8px}
-.how-proto-step{font-size:12.5px;color:rgba(255,255,255,.5);margin-bottom:6px;padding-left:8px;border-left:2px solid rgba(45,90,27,.4);line-height:1.6}
-.how-tabs-simple{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
-.how-tab-s{padding:10px 20px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:transparent;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;color:rgba(255,255,255,.5);cursor:pointer;transition:all .2s}
-.how-tab-s.on{border-color:rgba(45,90,27,.6);background:rgba(45,90,27,.2);color:#fff}
-.how-section{display:none}.how-section.on{display:block}
-</style>
-
-<div style="background:linear-gradient(180deg,#060D04 0%,#0A160A 100%);padding:4rem 1.5rem 2rem">
-  <div style="max-width:900px;margin:0 auto;text-align:center">
-    <div class="how-tag">Kassan'Mou · Guide pratique</div>
-    <h1 class="how-h1">Comment ça <em>marche</em> ?</h1>
-    <p class="how-lead">Marketplace locale, export international, réseau Points Focaux — tout ce que vous devez savoir pour utiliser Kassan'Mou.</p>
-    <div class="how-tabs-simple" style="justify-content:center">
-      <button class="how-tab-s on" onclick="switchHowSection('acheter')">🛒 Acheter</button>
-      <button class="how-tab-s" onclick="switchHowSection('vendre')">📦 Vendre</button>
-      <button class="how-tab-s" onclick="switchHowSection('exporter')">🌍 Exporter</button>
-      <button class="how-tab-s" onclick="switchHowSection('focal')">🤝 Point Focal</button>
-    </div>
-  </div>
-</div>
-
-<div class="how-s">
-
-  <!-- ACHETER -->
-  <div class="how-section on" id="how-acheter">
-    <div class="how-block">
-      <div class="how-block-title">🛒 Comment acheter sur Kassan'Mou</div>
-      <div class="how-block-sub">En moins de 3 minutes, commandez un produit local livré à Niamey.</div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">1</div><div class="how-step-body"><div class="how-step-title">Choisissez votre produit</div><div class="how-step-desc">Parcourez la marketplace, filtrez par catégorie, cliquez sur le produit qui vous intéresse pour voir la fiche complète avec photos et prix.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">2</div><div class="how-step-body"><div class="how-step-title">Passez commande</div><div class="how-step-desc">Cliquez "Commander", entrez votre nom et votre numéro WhatsApp, choisissez votre mode de paiement : Amana, Nita ou Cash au livreur.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">3</div><div class="how-step-body"><div class="how-step-title">Recevez votre livreur</div><div class="how-step-desc">Un livreur Kassan'Mou est automatiquement assigné. Vous recevez son nom et son numéro directement. Contactez-le pour l'heure et le lieu de livraison.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">4</div><div class="how-step-body"><div class="how-step-title">Confirmez sur WhatsApp</div><div class="how-step-desc">Cliquez le bouton WhatsApp pour envoyer votre commande à l'équipe. Frais de livraison Niamey : 1 000 FCFA.</div></div></div>
-    </div>
-  </div>
-
-  <!-- VENDRE -->
-  <div class="how-section" id="how-vendre">
-    <div class="how-block">
-      <div class="how-block-title">📦 Comment vendre sur Kassan'Mou</div>
-      <div class="how-block-sub">Publiez votre produit en quelques minutes et touchez des acheteurs locaux et internationaux.</div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">1</div><div class="how-step-body"><div class="how-step-title">Soumettez votre produit</div><div class="how-step-desc">Cliquez "Vendre / Acheter" → "Vendre un produit". Remplissez : type de vendeur, catégorie, nom, prix, quantité, région, description et ajoutez vos photos.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">2</div><div class="how-step-body"><div class="how-step-title">Choisissez votre formule</div><div class="how-step-desc"><strong>Standard — 5 000 FCFA / an :</strong> votre produit est en ligne 1 an jusqu'à épuisement du stock.<br><strong>Vedette — 15 000 FCFA / an :</strong> en ligne 1 an + mis en avant dans le marché avec badge prioritaire.<br><strong>Accompagnement — Sur devis :</strong> nous créons une page dédiée (type site vitrine) pour votre produit ou boutique.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">3</div><div class="how-step-body"><div class="how-step-title">Validation sous 48h</div><div class="how-step-desc">Notre équipe vérifie votre dossier. Vous recevez un email et WhatsApp de confirmation avec votre code de validation unique KM-XXXXXX.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">4</div><div class="how-step-body"><div class="how-step-title">Votre produit est en ligne</div><div class="how-step-desc">Après paiement et validation, votre annonce apparaît immédiatement sur la marketplace. Les acheteurs vous contactent directement via WhatsApp.</div></div></div>
-    </div>
-  </div>
-
-  <!-- EXPORTER -->
-  <div class="how-section" id="how-exporter">
-    <div class="how-block">
-      <div class="how-block-title">🌍 Exporter vos produits avec Kassan'Mou</div>
-      <div class="how-block-sub">Le Niger produit des richesses exceptionnelles. Kassan'Mou vous connecte aux acheteurs internationaux.</div>
-
-      <div class="how-block-title" style="font-size:1.1rem;margin-top:8px;margin-bottom:12px">Produits phares à l'export</div>
-      <div class="how-prod-grid">
-        <div class="how-prod-card"><div class="how-prod-ico">🌻</div><div class="how-prod-nm">Sésame</div><div class="how-prod-dest">→ Inde · Chine · Europe</div></div>
-        <div class="how-prod-card"><div class="how-prod-ico">🐂</div><div class="how-prod-nm">Cornes de bœufs</div><div class="how-prod-dest">→ Vietnam · Asie du Sud-Est</div></div>
-        <div class="how-prod-card"><div class="how-prod-ico">🌶️</div><div class="how-prod-nm">Tattassey (Paprika)</div><div class="how-prod-dest">→ Europe · Moyen-Orient</div></div>
-        <div class="how-prod-card"><div class="how-prod-ico">🌿</div><div class="how-prod-nm">Gomme arabique</div><div class="how-prod-dest">→ Europe · Industrie agroalim.</div></div>
-      </div>
-
-      <div class="how-block-title" style="font-size:1.1rem;margin-top:20px;margin-bottom:12px">Protocole d'exportation Kassan'Mou</div>
-
-      <div class="how-proto">
-        <div class="how-proto-title">📋 Pour les produits phares (sésame, cornes, paprika, gomme arabique)</div>
-        <div class="how-proto-step">1. Soumettez votre demande d'export via le formulaire (section Export sur la marketplace)</div>
-        <div class="how-proto-step">2. Notre équipe vous contacte sous 48h pour évaluer votre capacité de production</div>
-        <div class="how-proto-step">3. Contrôle qualité par une structure compétente agréée (certifications Bio EU, Fair Trade, ISO 22000)</div>
-        <div class="how-proto-step">4. Signature d'un protocole d'accord Kassan\'Mou — Commission claire et transparente</div>
-        <div class="how-proto-step">5. Mise en relation directe avec l'acheteur international qualifié</div>
-        <div class="how-proto-step">6. Suivi de l'export et accompagnement documentation (certificats, douane, logistique)</div>
-      </div>
-
-      <div class="how-proto" style="background:rgba(200,75,47,.08);border-color:rgba(200,75,47,.25);margin-top:12px">
-        <div class="how-proto-title" style="color:var(--T)">📦 Pour les autres produits exportables</div>
-        <div class="how-proto-step">1. Publiez votre produit sur la marketplace en cochant "Export international"</div>
-        <div class="how-proto-step">2. Indiquez votre volume disponible, votre capacité de production et vos certifications</div>
-        <div class="how-proto-step">3. Kassan'Mou vérifie la conformité et le potentiel d'export</div>
-        <div class="how-proto-step">4. Protocole d'accord signé avant toute mise en relation internationale</div>
-        <div class="how-proto-step">5. Votre produit est présenté aux acheteurs B2B internationaux de notre réseau</div>
-      </div>
-
-      <div style="margin-top:16px;text-align:center">
-        <button onclick="openModal('export-b2b')" style="padding:14px 28px;border-radius:12px;background:linear-gradient(135deg,#C49A3C,#E8C060);color:#1A0E00;border:none;font-family:Outfit,sans-serif;font-size:14px;font-weight:700;cursor:pointer">🌍 Soumettre une demande d'export</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- POINT FOCAL -->
-  <div class="how-section" id="how-focal">
-    <div class="how-block">
-      <div class="how-block-title">🤝 Devenir Point Focal Kassan'Mou</div>
-      <div class="how-block-sub">Un Point Focal est un représentant local de Kassan'Mou dans une région ou un pays. Vous facilitez les connexions — vous ne vendez pas vous-même.</div>
-
-      <div class="how-step"><div class="how-step-num" style="background:rgba(196,154,60,.15);color:var(--G)">1</div><div class="how-step-body"><div class="how-step-title">Votre rôle</div><div class="how-step-desc">Identifier des producteurs locaux avec des produits de qualité. Les aider à publier sur Kassan'Mou. Faciliter la mise en relation avec les acheteurs. Accompagner les démarches d'export dans votre zone.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(196,154,60,.15);color:var(--G)">2</div><div class="how-step-body"><div class="how-step-title">Vos avantages</div><div class="how-step-desc">Commission négociée et signée contractuellement — marge compétitive garantie, discutée lors de l'entretien de sélection. Contrat officiel. Formation aux outils Kassan'Mou. Badge "Point Focal" sur la plateforme.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(196,154,60,.15);color:var(--G)">3</div><div class="how-step-body"><div class="how-step-title">Ce que nous recherchons</div><div class="how-step-desc">Personnes avec un réseau local solide dans l'agriculture, le commerce ou les exportations. Connaissance du tissu économique local. Bonne maîtrise de WhatsApp et du téléphone. Zones prioritaires : toutes les régions du Niger + diaspora (Europe, Asie).</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(196,154,60,.15);color:var(--G)">4</div><div class="how-step-body"><div class="how-step-title">Candidater</div><div class="how-step-desc">Soumettez votre candidature ci-dessous. Notre équipe vous contacte sous 72h pour un entretien WhatsApp. Aucun investissement requis.</div></div></div>
-
-      <div style="margin-top:16px;text-align:center">
-        <button onclick="openModal('focal')" style="padding:14px 28px;border-radius:12px;background:linear-gradient(135deg,#2D5A1B,#4A7A35);color:#fff;border:none;font-family:Outfit,sans-serif;font-size:14px;font-weight:700;cursor:pointer">🤝 Candidater comme Point Focal</button>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div>
-
 
 <!-- ═══════════════════════════════════
      PAGE LIVRAISON
@@ -11080,14 +10778,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v66 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v67 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=66')
+      navigator.serviceWorker.register('/sw.js?v=67')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v66 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v67 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -11233,7 +10931,7 @@ async function kmSavePushSubscription(sub) {
 
 var _banPanier = {}; /* { id: quantite } */
 
-function kmPrixFormat(p){ return p.toLocaleString('fr-FR') + ' FCFA'; }
+/* v67 — kmPrixFormat : doublon supprimé (déclarée plus haut) */
 
 function kmRenderBanituri() {
   var grid = document.getElementById('ban-catalogue');
