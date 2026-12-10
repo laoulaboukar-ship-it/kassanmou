@@ -4,15 +4,18 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v68-kassanmou-2026">
+<meta name="km-version" content="v69-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
 <!-- Force HTTPS en production -->
 <script>if(location.protocol==="http:"&&location.hostname!=="localhost"&&!location.hostname.includes("127.0.0.1")){location.replace("https://"+location.href.substring(7));}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="Kassan\'Mou — Pont commercial international. Mise en relation producteurs locaux & acheteurs internationaux. Export Niger vers l'Inde, le Vietnam, l'Europe. Marketplace B2B premium.">
-<link rel="canonical" href="https://www.kassanmou.net">
+<meta name="description" content="Kassan’Mou, la marketplace du Made in Niger : achetez des produits fabriqués au Niger et exportez-les avec un accompagnement complet (origine certifiée, formalités, logistique). Sésame, gomme arabique, karité, cuir de Maradi, oignon de Galmi.">
+<link rel="canonical" href="https://www.kassanmou.net/">
+<link rel="alternate" hreflang="fr" href="https://www.kassanmou.net/">
+<link rel="alternate" hreflang="en" href="https://www.kassanmou.net/export-from-niger.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0F1F0A">
 <title>Kassan'Mou — Marketplace Niger · Export B2B International</title>
 
@@ -30,11 +33,30 @@
 <meta name="application-name" content="Kassan'Mou">
 
 <!-- ═══ PWA — Open Graph (partage WhatsApp / réseaux) ═══ -->
-<meta property="og:title" content="Kassan\'Mou — Marketplace Niger">
-<meta property="og:url" content="https://www.kassanmou.net">
-<meta property="og:description" content="Achetez et vendez facilement. Produits locaux nigériens. Export sésame, paprika vers l'international.">
+<meta property="og:title" content="Kassan’Mou — Marketplace du Made in Niger · Export">
+<meta property="og:url" content="https://www.kassanmou.net/">
+<meta property="og:description" content="Produits fabriqués au Niger, vendus localement et accompagnés à l’export : origine certifiée, formalités, logistique.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/icon-512.png">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Kassan’Mou">
+<meta property="og:image" content="https://www.kassanmou.net/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://www.kassanmou.net/#org","name":"Kassan'Mou","url":"https://www.kassanmou.net/","logo":"https://www.kassanmou.net/icon-512.png",
+  "description":"Marketplace du Made in Niger : vente locale et accompagnement à l'export des produits fabriqués au Niger.",
+  "parentOrganization":{"@type":"Organization","name":"Business Bridge Niger"},
+  "address":{"@type":"PostalAddress","addressLocality":"Niamey","addressCountry":"NE"},
+  "areaServed":["NE","BF","ML","Worldwide"],
+  "contactPoint":{"@type":"ContactPoint","telephone":"+227 99 85 15 32","contactType":"customer service","availableLanguage":["fr","en"]}},
+ {"@type":"WebSite","@id":"https://www.kassanmou.net/#site","url":"https://www.kassanmou.net/","name":"Kassan'Mou","inLanguage":"fr","publisher":{"@id":"https://www.kassanmou.net/#org"}},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Quels produits vend Kassan'Mou ?","acceptedAnswer":{"@type":"Answer","text":"Uniquement des produits cultivés, élevés, transformés ou fabriqués au Niger, dont l'origine (région, commune, producteur) est déclarée et contrôlée avant publication."}},
+  {"@type":"Question","name":"Kassan'Mou accompagne-t-il l'exportation depuis le Niger ?","acceptedAnswer":{"@type":"Answer","text":"Oui : qualification de la demande, sélection des producteurs, échantillons, certificat d'origine, certificats phytosanitaire ou sanitaire, déclaration en douane et logistique."}},
+  {"@type":"Question","name":"Quels produits sont interdits à l'export au Niger ?","acceptedAnswer":{"@type":"Answer","text":"Au 11 décembre 2026 : riz, mil, sorgho, niébé et maïs (arrêté du 16 octobre 2024, reconduit en 2025), arachide (arrêté du 11 novembre 2026), bétail sur pied (suspendu depuis le 2 mars 2026, autorisations ponctuelles) et carburants. Des dérogations existent vers le Burkina Faso et le Mali sur autorisation du ministre du Commerce."}}
+ ]}
+]}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;0,800;1,600&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -4519,6 +4541,9 @@ function openModal(type){
     if(!tel){toast('Votre téléphone est obligatoire.',true);return;}
     if(!kmValidateTel(tel)){toast('Numéro de téléphone invalide.',true);return;}
     if(email && !kmValidateEmail(email)){toast('Adresse e-mail invalide.',true);return;}
+    /* v69 — veille réglementaire export */
+    var _rg=kmRegleExport(produit);
+    if(_rg.statut==='interdit'){ toast('⛔ '+_rg.motif+' '+KM_EXPORT_REGLES.exception_aes+' Contactez-nous pour une demande vers l’AES.',true); return; }
     if(!produit&&!autre){toast('Choisissez un produit à exporter.',true);return;}
     if(!volume){toast('Indiquez votre volume disponible.',true);return;}
     var certs=[];
@@ -4641,6 +4666,13 @@ function openModal(type){
   var expYes=g('exp-yes'),expNo=g('exp-no'),expFields=g('export-fields');
   if(expYes&&expNo&&expFields){
     expYes.addEventListener('click',function(){
+      /* v69 — veille réglementaire */
+      var rg=kmRegleExport((g('prod-cat')||{}).value);
+      if(rg.statut==='interdit'){
+        toast('⛔ '+rg.motif+' Le produit reste vendable au Niger. '+KM_EXPORT_REGLES.exception_aes,true);
+        expNo.click(); return;
+      }
+      if(rg.statut==='condition') toast('ℹ️ '+rg.motif);
       expYes.classList.add('sel-yes');expNo.classList.remove('sel-no');
       expFields.classList.add('visible');
     });
@@ -10227,11 +10259,34 @@ function kmAppliquerTarifs(){
   var kl = document.getElementById('km-kpi-commission-l');
   if(kl) kl.textContent = kmLancement() ? 'Commission offerte au lancement' : 'Commission seulement';
 }
+/* v69 — Veille réglementaire export (modifiable dans km_reglages, clé export_regles) */
+var KM_EXPORT_REGLES = {
+  verifie_le: '11/12/2026',
+  interdits: {
+    cereales:   'Céréales (riz, mil, sorgho, maïs) : export interdit (arrêté du 16/10/2024, reconduit le 02/10/2025).',
+    mil_sorgho: 'Mil et sorgho : export interdit (arrêté du 16/10/2024, reconduit le 02/10/2025).',
+    niebe:      'Niébé : export interdit (arrêté du 16/10/2024, reconduit le 02/10/2025).',
+    arachides:  'Arachide : export interdit (arrêté du 11/11/2026).',
+    elevage:    'Bétail sur pied : export suspendu (arrêté du 02/03/2026, autorisations ponctuelles).'
+  },
+  conditionnels: {
+    legumineuses: 'Niébé et arachide sont interdits à l’export ; les autres légumineuses restent exportables.'
+  },
+  exception_aes: 'Vers le Burkina Faso et le Mali, une autorisation spéciale du ministre du Commerce peut être demandée.'
+};
+function kmRegleExport(cat){
+  cat = String(cat||'').toLowerCase();
+  if (KM_EXPORT_REGLES.interdits && KM_EXPORT_REGLES.interdits[cat]) return {statut:'interdit', motif:KM_EXPORT_REGLES.interdits[cat]};
+  if (KM_EXPORT_REGLES.conditionnels && KM_EXPORT_REGLES.conditionnels[cat]) return {statut:'condition', motif:KM_EXPORT_REGLES.conditionnels[cat]};
+  return {statut:'libre', motif:''};
+}
 async function kmLoadReglages(){
   if(!kmDB) { kmAppliquerTarifs(); return; }
   try{
     var r = await kmDB.from('km_reglages').select('valeur').eq('cle','tarifs').maybeSingle();
     if(r && r.data && r.data.valeur) KM_TARIFS = Object.assign(KM_TARIFS, r.data.valeur);
+    var re = await kmDB.from('km_reglages').select('valeur').eq('cle','export_regles').maybeSingle();
+    if(re && re.data && re.data.valeur) KM_EXPORT_REGLES = Object.assign(KM_EXPORT_REGLES, re.data.valeur);
   }catch(e){}
   kmAppliquerTarifs();
 }
@@ -10873,14 +10928,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v68 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v69 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=68')
+      navigator.serviceWorker.register('/sw.js?v=69')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v68 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v69 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
