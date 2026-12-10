@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v65e-kassanmou-2026">
+<meta name="km-version" content="v66-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -3897,7 +3897,9 @@ function buildEmailProduit(d){
     'Catégorie  : ' + (d.categorie||'—'),
     'Prix       : ' + (d.prix||'—') + ' ' + (d.unite||''),
     'Quantité   : ' + (d.quantite||'—'),
-    'Région     : ' + (d.origine||'—'),
+    'Fabriqué à : ' + (d.origine||'—') + ' (Niger)',
+    'Producteur : ' + (d.producteur||'—'),
+    'Engagement : ' + (d.madeNiger ? 'Fabriqué au Niger ✓' : 'NON'),
     'Pack       : ' + (d.pack||'—') + ' FCFA',
     'Export     : ' + (d.exportable ? 'OUI ✓' : 'NON'),
     'Contact    : ' + (d.email||'—') + ' / ' + (d.phone||'—'),
@@ -4544,10 +4546,10 @@ function openModal(type){
           '<option value="maison">🏠 Maison & décoration (nattes, meubles, tapis...)</option>'+
           '</optgroup>'+
           '<optgroup label="📱 Autres">'+
-          '<option value="tech">📱 Tech & Énergie (solaire, électronique, outils...)</option>'+
+          '<option value="tech">🔧 Équipements fabriqués au Niger (forge, menuiserie, soudure...)</option>'+
           '<option value="sante">💊 Santé & plantes médicinales</option>'+
-          '<option value="construction">🏗️ Construction & matériaux</option>'+
-          '<option value="services">🤝 Services (transport, logistique, conseil...)</option>'+
+          '<option value="construction">🧱 Matériaux locaux (briques, banco, pierre...)</option>'+
+          
           '<option value="autres">📦 Autres (précisez dans la description)</option>'+
           '</optgroup>'+
         '</select>'+
@@ -4568,7 +4570,18 @@ function openModal(type){
 
       '<div class="fg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
         '<div><label>Quantité disponible</label><input placeholder="ex: 500 kg, 200 pots..." id="prod-qty"></div>'+
-        '<div><label>Lieu / Région</label><input placeholder="ex: Niamey, Tillabéri..." id="prod-orig"></div>'+
+        '<div><label>Région de fabrication</label><select id="prod-region"><option value="">— Choisir —</option><option>Agadez</option><option>Diffa</option><option>Dosso</option><option>Maradi</option><option>Niamey</option><option>Tahoua</option><option>Tillabéri</option><option>Zinder</option></select></div>'+
+      '</div>'+
+      /* v66 — Signature « Made in Niger » */
+      '<div class="km-niger-box" style="margin:6px 0 14px;padding:14px;border:1.5px solid rgba(196,154,60,.35);border-radius:var(--rm);background:linear-gradient(135deg,rgba(224,82,6,.06),rgba(13,176,43,.06))">'+
+        '<div style="font-weight:800;font-size:13px;margin-bottom:4px">🇳🇪 Fabriqué au Niger</div>'+
+        '<div style="font-size:12px;color:var(--Mu);margin-bottom:10px;line-height:1.5">Kassan\'Mou publie uniquement des produits cultivés, élevés, transformés ou fabriqués au Niger.</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+          '<div class="fg" style="margin-bottom:8px"><label>Commune / village</label><input placeholder="ex: Say, Birni N\'Konni..." id="prod-commune"></div>'+
+          '<div class="fg" style="margin-bottom:8px"><label>Producteur, coopérative ou atelier</label><input placeholder="ex: Coopérative Haské de Dosso" id="prod-producteur"></div>'+
+        '</div>'+
+        '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.5;cursor:pointer"><input type="checkbox" id="prod-made-niger" style="margin-top:3px;width:18px;height:18px;flex-shrink:0">'+
+          '<span>Je certifie que ce produit est <strong>fabriqué au Niger</strong>. Je comprends qu\'un produit importé ou revendu sera refusé et retiré.</span></label>'+
       '</div>'+
       '<div class="fg"><label>Prix gros (si applicable)</label><input placeholder="ex: 6.000 FCFA/caisse 25kg · min 5 caisses" id="prod-bulk"></div>'+
       '<div class="fg"><label>Description</label><textarea placeholder="Décrivez votre produit : variété, fraîcheur, mode de production, certifications..." id="prod-desc"></textarea></div>'+
@@ -5159,6 +5172,10 @@ function submitProduct(modes){
     prixGros:F.bulk||'',
     quantite:F.qty||'',
     origine:F.orig||'',
+    fabriqueRegion:F.region||'',
+    fabriqueCommune:F.commune||'',
+    producteur:F.producteur||'',
+    madeNiger:F.madeNiger===true,
     description:F.desc||'',
     pack:packVal,
     packNom:packNom,
@@ -5186,14 +5203,18 @@ function submitProduct(modes){
     prix: prodData.prix,
     unite: prodData.unite,
     quantite: prodData.quantite,
-    region: prodData.origine,
-    ville: prodData.origine,
+    region: prodData.fabriqueRegion,
+    ville: prodData.fabriqueCommune,
+    fabriqueRegion: prodData.fabriqueRegion,
+    fabriqueCommune: prodData.fabriqueCommune,
+    producteur: prodData.producteur,
+    madeNiger: prodData.madeNiger,
     description: prodData.description,
     photosData: _photosForSave,
     pack: 'annuel',
     code: prodCode,
     typeVendeur: prodData.sellerType,
-    vendeurNom: prodData.nom || prodData.email || prodData.phone || 'Vendeur',
+    vendeurNom: prodData.producteur || prodData.email || prodData.phone || 'Vendeur',  /* v66 — plus le nom du produit */
     email: prodData.email || emailVal || '',
     tel: prodData.phone || phoneVal || '',
     exportInternational: prodData.exportable
@@ -5647,6 +5668,7 @@ async function dashEnAttente(){
         '<span class="adm-st-attente">En attente</span>'+
       '</div>'+
       '<div class="adm-prod-meta">📂 '+kmEsc(p.categorie)+' &nbsp;·&nbsp; 📍 '+kmEsc(p.region||p.ville||'—')+'</div>'+
+      '<div class="adm-prod-meta" style="color:'+(p.certifie_niger?'#0DB02B':'#f44336')+'">🇳🇪 '+(p.certifie_niger?'Certifié fabriqué au Niger':'Origine NON certifiée')+' · '+kmEsc([p.fabrique_commune,p.fabrique_region].filter(Boolean).join(', ')||'lieu non précisé')+' · Producteur : '+kmEsc(p.producteur||'—')+'</div>'+
       '<div class="adm-prod-meta">💰 '+parseFloat(p.prix||0).toLocaleString('fr-FR')+' FCFA / '+kmEsc(p.unite||'kg')+' &nbsp;·&nbsp; 📅 '+new Date(p.date_soumission).toLocaleDateString('fr-FR')+'</div>'+
       '<div class="adm-prod-meta">👤 '+(p.vendeurs?p.vendeurs.nom:'—')+' &nbsp;·&nbsp; 📱 '+(p.vendeurs?p.vendeurs.telephone:'—')+'</div>'+
       '<div class="adm-prod-code">Code : '+kmEsc(p.code_validation)+'</div>'+
@@ -7634,6 +7656,15 @@ function kmShowConfirmTarif(modes){
   /* Vérifications bloquantes */
   if(!nomProd){toast('Veuillez entrer le nom du produit.',true);return;}
   if(!tel.trim()&&!email.trim()){toast('Veuillez entrer votre email ou téléphone.',true);return;}
+  /* v66 — Made in Niger obligatoire */
+  var _reg  = (document.getElementById('prod-region')||{value:''}).value;
+  var _com  = ((document.getElementById('prod-commune')||{value:''}).value||'').trim();
+  var _prodr= ((document.getElementById('prod-producteur')||{value:''}).value||'').trim();
+  var _mn   = !!(document.getElementById('prod-made-niger')||{}).checked;
+  if(!_reg){toast('Choisissez la région de fabrication.',true);return;}
+  if(!_com){toast('Indiquez la commune ou le village de fabrication.',true);return;}
+  if(!_prodr){toast('Indiquez le producteur, la coopérative ou l\'atelier.',true);return;}
+  if(!_mn){toast('Cochez l\'engagement « Fabriqué au Niger » pour publier.',true);return;}
 
   /* v44c FIX CRITIQUE : sauvegarder TOUTES les données avant de remplacer le modal
      car après box.innerHTML=... tous les éléments du formulaire disparaissent du DOM */
@@ -7644,7 +7675,11 @@ function kmShowConfirmTarif(modes){
     prix:     prix,
     unite:    unite,
     qty:      (document.getElementById('prod-qty')  ||{value:''}).value,
-    orig:     (document.getElementById('prod-orig') ||{value:''}).value,
+    orig:     _reg+(_com?' · '+_com:''),
+    region:   _reg,
+    commune:  _com,
+    producteur: _prodr,
+    madeNiger: _mn,
     desc:     (document.getElementById('prod-desc') ||{value:''}).value,
     bulk:     (document.getElementById('prod-bulk') ||{value:''}).value,
     email:    email,
@@ -9343,6 +9378,7 @@ function renderProdsPremium(){
       '</div>' +
       '<div class="pbody-premium">' +
         '<div class="pcat-premium">'+p.catLbl+'</div>' +
+        '<div class="km-mn-badge" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#0DB02B;margin:2px 0 4px">🇳🇪 Fabriqué au Niger'+(p.zone&&p.zone!=='Niger'?' · '+kmEsc(String(p.zone).split(',').pop().trim()):'')+'</div>' +
         '<div class="pnm-premium">'+kmEsc(p.nom)+'</div>' +
         '<div class="porg-premium">'+kmEsc(p.vendeur)+' '+badgePremiumHtml(p.badge,true)+'</div>' +
         '<div style="font-size:11px;margin:3px 0 4px">' + kmStarsHtml((_kmNotes[p.id]||{moy:0}).moy, (_kmNotes[p.id]||{nb:0}).nb) + '</div>' +
@@ -9541,6 +9577,7 @@ function renderDetailStep1(p){
     '<div class="dsheet-body">' +
       '<div class="dsheet-badges">'+badgePremiumHtml(p.badge)+(p.vedette?'<span class="vbp p">★ En vedette</span>':'')+'</div>' +
       '<div class="dsheet-name">'+kmEsc(p.nom)+'</div>' +
+      '<div style="display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:20px;background:rgba(13,176,43,.1);color:#0DB02B;font-size:12px;font-weight:700;margin:4px 0 8px">🇳🇪 Fabriqué au Niger · '+kmEsc(p.zone||'Niger')+(p.producteur?' · '+kmEsc(p.producteur):'')+'</div>' +
       '<div class="dsheet-price-row">' +
         '<div class="dsheet-price">'+p.prix.toLocaleString('fr-FR')+'</div>' +
         '<div class="dsheet-unit">FCFA / '+kmEsc(p.unite)+'</div>' +
@@ -10487,7 +10524,9 @@ async function kmLoadProduits() {
           catLbl:  lblMap[c] || 'Produit',
           nom:     p.nom || 'Produit',
           vendeur: p.vendeurs_public ? p.vendeurs_public.nom : (p.ville || 'Niger'),
-          zone:    p.ville || p.region || 'Niger',
+          zone:    [p.fabrique_commune||p.ville, p.fabrique_region||p.region].filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ') || 'Niger',
+          made_niger: !!p.certifie_niger,
+          producteur: p.producteur || '',
           prix:    parseFloat(String(p.prix).replace(/[^0-9.]/g,'')) || 0,
           unite:   (p.unite||'kg').replace(/^FCFA\s*\/\s*/i,'').replace(/^EUR\s*\/\s*/i,'').replace(/^USD\s*\/\s*/i,'').trim() || 'kg',
           dispo:   'immediat',
@@ -10603,7 +10642,12 @@ async function kmSaveProduit(d) {
       export_international:d.exportInternational||false,
       livraison_locale:     d.livraisonLocale!==undefined ? d.livraisonLocale : true,
       livraison_interville: d.livraisonInterville||false,
-      produit_frais:        d.produitFrais||false
+      produit_frais:        d.produitFrais||false,
+      /* v66 — Made in Niger */
+      fabrique_region:  d.fabriqueRegion||null,
+      fabrique_commune: d.fabriqueCommune||null,
+      producteur:       d.producteur||null,
+      certifie_niger:   d.madeNiger===true
     }).select().single();
     if (pRes.error) { console.warn('[KM-DB]',pRes.error.message); return null; }
     kmLog('[KM-DB] Produit sauvegarde. Code:',pRes.data.code_validation);
@@ -11036,14 +11080,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v65e — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v66 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=65e')
+      navigator.serviceWorker.register('/sw.js?v=66')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v65e enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v66 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
