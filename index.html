@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v67b-kassanmou-2026">
+<meta name="km-version" content="v68-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -41,6 +41,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <style>
+.km-no-launch .km-launch-only{display:none!important}
 :root{
   --T:#C84B2F;--Td:#A33820;--Tl:#FDF0EC;--Tm:#E07055;
   --O:#2D5A1B;--Od:#1E3F10;--Ol:#EBF4E4;--Om:#4A7A35;--Ok:#0F1F0A;
@@ -2603,7 +2604,7 @@ select.adm-input option{background:#0F1F0A;color:#fff}
             <div class="km-kpi"><span class="km-kpi-v">B2C</span><span class="km-kpi-l">Marketplace locale</span></div>
             <div class="km-kpi"><span class="km-kpi-v">B2B</span><span class="km-kpi-l">Export international</span></div>
             <div class="km-kpi"><span class="km-kpi-v">7j/7</span><span class="km-kpi-l">Suivi commandes</span></div>
-            <div class="km-kpi"><span class="km-kpi-v">2%</span><span class="km-kpi-l">Commission seulement</span></div>
+            <div class="km-kpi"><span class="km-kpi-v" id="km-kpi-commission"><s style="opacity:.45;font-size:.55em">2%</s> 0%</span><span class="km-kpi-l" id="km-kpi-commission-l">Commission offerte au lancement</span></div>
           </div>
         </div>
         <div class="km-s-aside">
@@ -3292,7 +3293,7 @@ select.adm-input option{background:#0F1F0A;color:#fff}
       <div class="how-block-title">📦 Comment vendre sur Kassan'Mou</div>
       <div class="how-block-sub">Publiez votre produit en quelques minutes et touchez des acheteurs locaux et internationaux.</div>
       <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">1</div><div class="how-step-body"><div class="how-step-title">Soumettez votre produit</div><div class="how-step-desc">Cliquez "Vendre / Acheter" → "Vendre un produit". Remplissez : type de vendeur, catégorie, nom, prix, quantité, région, description et ajoutez vos photos.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">2</div><div class="how-step-body"><div class="how-step-title">Choisissez votre formule</div><div class="how-step-desc"><strong>Standard — 5 000 FCFA / an :</strong> votre produit est en ligne 1 an jusqu'à épuisement du stock.<br><strong>Vedette — 15 000 FCFA / an :</strong> en ligne 1 an + mis en avant dans le marché avec badge prioritaire.<br><strong>Accompagnement — Sur devis :</strong> nous créons une page dédiée (type site vitrine) pour votre produit ou boutique.</div></div></div>
+      <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">2</div><div class="how-step-body"><div class="how-step-title">Choisissez votre formule</div><div class="how-step-desc"><strong>Standard — 5 000 FCFA / an :</strong> votre produit est en ligne 1 an jusqu'à épuisement du stock.<br><strong>Vedette — 15 000 FCFA / an :</strong> en ligne 1 an + mis en avant dans le marché avec badge prioritaire.<br><strong>Accompagnement — Sur devis :</strong> nous créons une page dédiée (type site vitrine) pour votre produit ou boutique.<br><strong class="km-launch-only" style="color:#0DB02B">🎉 Offre de lancement : publication et commission offertes (0 FCFA).</strong></div></div></div>
       <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">3</div><div class="how-step-body"><div class="how-step-title">Validation sous 48h</div><div class="how-step-desc">Notre équipe vérifie votre dossier. Vous recevez un email et WhatsApp de confirmation avec votre code de validation unique KM-XXXXXX.</div></div></div>
       <div class="how-step"><div class="how-step-num" style="background:rgba(200,75,47,.2);color:var(--T)">4</div><div class="how-step-body"><div class="how-step-title">Votre produit est en ligne</div><div class="how-step-desc">Après paiement et validation, votre annonce apparaît immédiatement sur la marketplace. Les acheteurs vous contactent directement via WhatsApp.</div></div></div>
     </div>
@@ -4325,7 +4326,7 @@ function openModal(type){
 
           '<div id="km-card-std" onclick="kmSelectPack(\'5000\')" style="cursor:pointer;border:2px solid #1D9E75;border-radius:12px;padding:14px 10px;background:#E1F5EE;position:relative">'+
             '<div style="font-weight:800;font-size:15px;color:#085041;margin-bottom:4px">Standard</div>'+
-            '<div style="font-size:24px;font-weight:900;color:#1D9E75;line-height:1.1">5 000</div>'+
+            '<div style="font-size:24px;font-weight:900;color:#1D9E75;line-height:1.1">'+kmPrixPackHtml(KM_TARIFS.pack_standard)+'</div>'+
             '<div style="font-size:11px;color:#0F6E56;margin-bottom:8px">FCFA / an</div>'+
             '<div style="font-size:11px;color:#085041;line-height:1.8">'+
               '✓ Listé sur le marché<br>'+
@@ -4333,14 +4334,14 @@ function openModal(type){
               '✓ Dashboard vendeur<br>'+
               '✓ Jusqu&#39;à 5 photos'+
             '</div>'+
-            '<div style="margin-top:8px;padding:6px;background:#085041;border-radius:6px;font-size:10px;font-weight:700;color:#E1F5EE;text-align:center">+ 2% par vente</div>'+
+            '<div style="margin-top:8px;padding:6px;background:#085041;border-radius:6px;font-size:10px;font-weight:700;color:#E1F5EE;text-align:center">'+(kmLancement()?'<s>+ '+KM_TARIFS.taux_commission+'% par vente</s> 0 % au lancement':'+ '+KM_TARIFS.taux_commission+'% par vente')+'</div>'+
             '<div id="km-chk-std" style="position:absolute;top:8px;right:8px;width:22px;height:22px;background:#1D9E75;border-radius:50%;text-align:center;line-height:22px;color:#fff;font-size:13px;font-weight:700">✓</div>'+
           '</div>'+
 
           '<div id="km-card-ved" onclick="kmSelectPack(\'15000\')" style="cursor:pointer;border:2px solid #ccc;border-radius:12px;padding:14px 10px;background:#fafafa;position:relative">'+
             '<div style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#BA7517;color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap">⭐ VEDETTE</div>'+
             '<div style="font-weight:800;font-size:15px;color:#412402;margin-bottom:4px;margin-top:4px">Vedette</div>'+
-            '<div style="font-size:24px;font-weight:900;color:#BA7517;line-height:1.1">15 000</div>'+
+            '<div style="font-size:24px;font-weight:900;color:#BA7517;line-height:1.1">'+kmPrixPackHtml(KM_TARIFS.pack_vedette)+'</div>'+
             '<div style="font-size:11px;color:#633806;margin-bottom:8px">FCFA / an</div>'+
             '<div style="font-size:11px;color:#412402;line-height:1.8">'+
               '✓ Toujours EN TÊTE<br>'+
@@ -4348,13 +4349,13 @@ function openModal(type){
               '✓ Priorité recherches<br>'+
               '✓ Jusqu&#39;à 10 photos'+
             '</div>'+
-            '<div style="margin-top:8px;padding:6px;background:#BA7517;border-radius:6px;font-size:10px;font-weight:700;color:#fff;text-align:center">+ 2% par vente</div>'+
+            '<div style="margin-top:8px;padding:6px;background:#BA7517;border-radius:6px;font-size:10px;font-weight:700;color:#fff;text-align:center">'+(kmLancement()?'<s>+ '+KM_TARIFS.taux_commission+'% par vente</s> 0 % au lancement':'+ '+KM_TARIFS.taux_commission+'% par vente')+'</div>'+
             '<div id="km-chk-ved" style="display:none;position:absolute;top:8px;right:8px;width:22px;height:22px;background:#BA7517;border-radius:50%;text-align:center;line-height:22px;color:#fff;font-size:13px;font-weight:700">✓</div>'+
           '</div>'+
 
         '</div>'+
         '<div id="km-pack-info" style="margin-top:8px;padding:10px 12px;background:#E1F5EE;border-radius:8px;font-size:12px;color:#085041;border-left:3px solid #1D9E75">'+
-          '✅ Standard sélectionné — 5 000 FCFA/an + 2% de commission sur chaque vente via Kassan&#39;Mou'+
+          (kmLancement() ? '🎉 Offre de lancement — publication offerte et 0 % de commission (au lieu de 5 000 FCFA/an + 2 %)' : '✅ Standard sélectionné — 5 000 FCFA/an + 2% de commission sur chaque vente via Kassan&#39;Mou')+
         '</div>'+
       '</div>'+
 
@@ -7328,10 +7329,10 @@ function kmSelectPack(val){
   if(info){
     if(isStd){
       info.style.cssText = 'margin-top:8px;padding:10px 12px;background:#E1F5EE;border-radius:8px;font-size:12px;color:#085041;border-left:3px solid #1D9E75';
-      info.innerHTML = "&#x2705; Standard sélectionné — 5 000 FCFA/an + 2% de commission sur chaque vente via Kassan’Mou";
+      info.innerHTML = kmLancement() ? "🎉 Standard — offert pendant le lancement, 0 % de commission (au lieu de 5 000 FCFA/an + 2 %)" : "&#x2705; Standard sélectionné — 5 000 FCFA/an + 2% de commission sur chaque vente via Kassan’Mou";
     } else {
       info.style.cssText = 'margin-top:8px;padding:10px 12px;background:#FAEEDA;border-radius:8px;font-size:12px;color:#412402;border-left:3px solid #BA7517';
-      info.innerHTML = "&#x2B50; Vedette sélectionné — 15 000 FCFA/an + 2% de commission · Votre produit toujours EN TÊTE de liste";
+      info.innerHTML = kmLancement() ? "⭐ Vedette — offert pendant le lancement, 0 % de commission (au lieu de 15 000 FCFA/an + 2 %) · toujours EN TÊTE de liste" : "&#x2B50; Vedette sélectionné — 15 000 FCFA/an + 2% de commission · Votre produit toujours EN TÊTE de liste";
     }
   }
 }
@@ -7411,15 +7412,17 @@ function kmShowConfirmTarif(modes){
    +"<div style='background:"+packBg+";border:2px solid "+packCol+";border-radius:12px;padding:16px;margin-bottom:14px;text-align:center'>"
    +"<div style='font-size:13px;font-weight:600;color:"+packTxt+";margin-bottom:4px'>Offre choisie</div>"
    +"<div style='font-size:26px;font-weight:900;color:"+packCol+"'>"+packNom+"</div>"
-   +"<div style='font-size:28px;font-weight:900;color:"+packCol+";margin:4px 0'>"+packPrix+" FCFA</div>"
+   +"<div style='font-size:28px;font-weight:900;color:"+packCol+";margin:4px 0'>"+(kmLancement()?"<s style='opacity:.5;font-size:16px'>"+packPrix+"</s> 0":packPrix)+" FCFA</div>"
+   +(kmLancement()?"<div style='display:inline-block;margin:4px 0;padding:3px 10px;border-radius:20px;background:#0DB02B;color:#fff;font-size:11px;font-weight:800'>🎉 OFFRE DE LANCEMENT</div>":"")
    +"<div style='font-size:12px;color:"+packTxt+"'>par an · jusqu'à épuisement du produit</div>"
    +"</div>"
 
    +"<div style='background:#fff8e1;border-left:4px solid #F9A825;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#5D4037;line-height:1.9'>"
    +"<div style='font-weight:700;font-size:13px;color:#E65100;margin-bottom:6px'>&#x1F4CB; Conditions — Commission Kassan’Mou</div>"
    +"En publiant sur Kassan’Mou, vous acceptez :<br>"
-   +"• Une <strong>commission de 2%</strong> sur chaque vente via la plateforme<br>"
-   +"• Le paiement de l’abonnement annuel <strong>"+packPrix+" FCFA</strong> à la validation<br>"
+   +(kmLancement()
+      ? "• Pendant le lancement : <strong>commission 0 %</strong> (au lieu de 2 %) et <strong>abonnement offert</strong> (au lieu de "+packPrix+" FCFA)<br>• Les tarifs classiques s'appliqueront après la période de lancement, avec préavis<br>"
+      : "• Une <strong>commission de 2%</strong> sur chaque vente via la plateforme<br>• Le paiement de l’abonnement annuel <strong>"+packPrix+" FCFA</strong> à la validation<br>")
    +"• Kassan’Mou assure la mise en relation acheteurs/vendeurs<br>"
    +"• Vous restez propriétaire de votre stock et de vos prix"
    +"</div>"
@@ -7444,7 +7447,7 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
   var nomProd  = prod.nom || "Produit";
   var isVed    = prod.est_vedette || (prod.pack_publication === 'annuel');
   var packNom  = isVed ? "Vedette" : "Standard";
-  var prixStr  = isVed ? "15 000 FCFA/an" : "5 000 FCFA/an";
+  var prixStr  = kmLancement() ? ("0 FCFA — offre de lancement (au lieu de "+(isVed ? "15 000" : "5 000")+" FCFA/an)") : (isVed ? "15 000 FCFA/an" : "5 000 FCFA/an");
   var email    = (vendeur&&vendeur.email)     || prod.email     || "";
   var tel      = (vendeur&&vendeur.telephone) || prod.telephone || "";
   var nomVend  = (vendeur&&vendeur.nom)       || "Cher vendeur";
@@ -8475,7 +8478,23 @@ function kmCloseBanProd() {
   if (ov) ov.classList.remove('show');
 }
 
-/* ── Marché de la semaine (marketplace) ── */
+/* ── Marché de la semaine (marketplace) — v68 : enregistré en base ── */
+async function kmLoadMarche(){
+  if(!kmDB) return;
+  try{
+    var auj = new Date().toISOString().slice(0,10);
+    var r = await kmDB.from('marche_semaine').select('*').eq('actif',true).gte('date_fin',auj).lte('date_debut',auj).maybeSingle();
+    if(r && r.data){
+      var m = r.data, prods = [];
+      if(m.produit_ids && m.produit_ids.length){
+        var rp = await kmDB.from('produits').select('id,nom,prix,unite,photos,fabrique_region,certifie_niger')
+          .in('id', m.produit_ids).eq('statut', String.fromCharCode(118,97,108,105,100,233));
+        prods = (rp && rp.data) || [];
+      }
+      KM_MARCHE_ACTIF = {id:m.id, titre:m.titre, description:m.description, dateDebut:m.date_debut, dateFin:m.date_fin, produits:prods};
+    } else { KM_MARCHE_ACTIF = null; }
+  }catch(e){ console.warn('[KM-MARCHE]', e); }
+}
 function kmRenderMsMkt() {
   var body = document.getElementById('ms-mkt-body');
   var cd = document.getElementById('ms-mkt-countdown');
@@ -8502,17 +8521,39 @@ function kmRenderMsMkt() {
     });
     vHtml += '</div>';
   }
-  var waMsg = 'Bonjour KassanMou, je suis intéressé(e) par le marché de la semaine : ' + m.titre + '. Merci.';
+  /* v68 — produits du marché : commande par le tunnel standard (fiche produit) */
+  var pHtml = '';
+  if (m.produits && m.produits.length) {
+    pHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px">';
+    m.produits.forEach(function(p){
+      var ph = kmGetPhoto(p.photos);
+      pHtml += '<div class="ms-mkt-prod" data-pid="'+kmEsc(p.id)+'" style="cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden">'
+        + (ph ? '<img src="'+kmEsc(ph)+'" alt="'+kmEsc(p.nom)+'" style="width:100%;height:110px;object-fit:cover">' : '<div style="height:110px;display:flex;align-items:center;justify-content:center;font-size:32px">🛒</div>')
+        + '<div style="padding:8px 10px"><div style="font-size:12.5px;font-weight:700;color:#F0EDE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+kmEsc(p.nom)+'</div>'
+        + '<div style="font-size:12px;color:#C49A3C;font-weight:800">'+(Number(p.prix)||0).toLocaleString('fr-FR')+' FCFA</div>'
+        + (p.certifie_niger ? '<div style="font-size:10px;color:#0DB02B;font-weight:700">🇳🇪 '+kmEsc(p.fabrique_region||'Niger')+'</div>' : '')
+        + '</div></div>';
+    });
+    pHtml += '</div>';
+  }
   body.innerHTML =
     '<div class="ms-mkt-active">' +
     '<div class="ms-mkt-active-title">' + kmEsc(m.titre) + '</div>' +
     '<div class="ms-mkt-active-desc">' + kmEsc(m.description) + '</div>' +
-    vHtml +
-    '<button class="ms-mkt-btn" id="ms-mkt-order">Commander sur WhatsApp →</button>' +
+    vHtml + pHtml +
+    '<button class="ms-mkt-btn" id="ms-mkt-order">Voir toute la marketplace →</button>' +
     '</div>';
+  body.querySelectorAll('.ms-mkt-prod').forEach(function(el){
+    el.addEventListener('click', function(){
+      var id = el.getAttribute('data-pid');
+      if (DB_PREMIUM.produits.some(function(x){ return String(x.id)===String(id); })) openDetailSheet(id);
+      else kmLoadProduits().then(function(){ openDetailSheet(id); });
+    });
+  });
   var ob = document.getElementById('ms-mkt-order');
   if (ob) ob.addEventListener('click', function() {
-    window.open('https://wa.me/' + KM_PHONE_RAW + '?text=' + encodeURIComponent(waMsg), '_blank');
+    var grid = document.getElementById('prods-premium') || document.getElementById('page-marketplace');
+    if (grid) grid.scrollIntoView({behavior:'smooth'});
   });
 }
 
@@ -8520,6 +8561,7 @@ function kmRenderMsMkt() {
 function kmInitMarketplaceSections() {
   kmRenderBanCarousel();
   kmRenderMsMkt();
+  kmLoadMarche().then(kmRenderMsMkt);  /* v68 */
   kmLoadBanNotes();
 }
 
@@ -8705,15 +8747,17 @@ function wire(){
 /* ══════════════════════════════════════════
 
 /* ── MARCHE SEMAINE ADMIN ──────────────────────────── */
-function dashMarcheAdmin(){
+async function dashMarcheAdmin(){
   var body=g('dash-body');
   if(!body) return;
+  /* v68 — marché lu en base avant affichage */
+  await kmLoadMarche();
   var m=KM_MARCHE_ACTIF;
   var titre=m?m.titre:'';
   var desc=m?m.description:'';
   var dateDebut=m?m.dateDebut:'';
   var dateFin=m?m.dateFin:'';
-  var vendeursJson=m&&m.vendeurs?JSON.stringify(m.vendeurs,null,2):'[\n  {"nom":"Nom vendeuse","produit":"Produit","emoji":"🛒"}\n]';
+  var vendeursJson='';  /* v68 — remplacé par le choix des produits */
   body.innerHTML=
     '<div style="padding:20px;max-width:700px;margin:0 auto">'+
     '<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:26px;font-weight:800;color:var(--G);margin-bottom:20px">🛒 March\u00e9 de la Semaine</h2>'+
@@ -8730,8 +8774,8 @@ function dashMarcheAdmin(){
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Date fin</label>'+
     '<input type="date" id="ms-adm-fin" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif" value="'+dateFin+'"></div>'+
     '</div>'+
-    '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Vendeuses (JSON)</label>'+
-    '<textarea id="ms-adm-vendeurs" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:12px;font-family:\'JetBrains Mono\',monospace;min-height:120px;resize:vertical">'+vendeursJson+'</textarea></div>'+
+    '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Produits mis en avant (cochez)</label>'+
+    '<div id="ms-adm-prods" style="max-height:260px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--S)">Chargement des produits en ligne…</div></div>'+
     '</div></div>'+
     '<div style="display:flex;gap:12px;margin-bottom:12px">'+
     '<button id="ms-adm-btn-activer" style="flex:1;background:linear-gradient(135deg,#2d6a4f,#1a5a3f);color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif">Activer ce march\u00e9</button>'+
@@ -8739,22 +8783,40 @@ function dashMarcheAdmin(){
     '</div>'+
     '<div id="ms-adm-msg" style="text-align:center;font-size:13px;color:#5aaa7a;min-height:20px"></div>'+
     '</div>';
+  /* v68 — liste des produits en ligne à cocher */
+  (async function(){
+    var box=g('ms-adm-prods'); if(!box||!kmDB) return;
+    var rp=await kmDB.from('produits').select('id,nom,prix,fabrique_region').eq('statut',String.fromCharCode(118,97,108,105,100,233)).order('nom');
+    var list=(rp&&rp.data)||[];
+    var sel=(m&&m.produits?m.produits.map(function(x){return String(x.id);}):[]);
+    box.innerHTML = list.length ? list.map(function(p){
+      return '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer"><input type="checkbox" class="ms-adm-prod" value="'+kmEsc(p.id)+'"'+(sel.indexOf(String(p.id))>=0?' checked':'')+'> '+kmEsc(p.nom)+' <span style="opacity:.5;font-size:11px">· '+(Number(p.prix)||0).toLocaleString('fr-FR')+' FCFA'+(p.fabrique_region?' · '+kmEsc(p.fabrique_region):'')+'</span></label>';
+    }).join('') : '<span style="opacity:.6">Aucun produit en ligne pour le moment. Validez d\'abord des produits.</span>';
+  })();
   var btnActiver=g('ms-adm-btn-activer');
   if(btnActiver) btnActiver.addEventListener('click',function(){
     var t=g('ms-adm-titre')&&g('ms-adm-titre').value.trim();
     var d=g('ms-adm-desc')&&g('ms-adm-desc').value.trim();
     var db=g('ms-adm-debut')&&g('ms-adm-debut').value;
     var df=g('ms-adm-fin')&&g('ms-adm-fin').value;
-    var vs=g('ms-adm-vendeurs')&&g('ms-adm-vendeurs').value.trim();
+    var ids=[].slice.call(document.querySelectorAll('.ms-adm-prod:checked')).map(function(c){return c.value;});
     if(!t||!d||!db||!df){g('ms-adm-msg').textContent='Veuillez remplir tous les champs.';g('ms-adm-msg').style.color='#e05050';return;}
-    var vendeurs=[];
-    try{vendeurs=JSON.parse(vs);}catch(e){g('ms-adm-msg').textContent='JSON vendeuses invalide.';g('ms-adm-msg').style.color='#e05050';return;}
-    KM_MARCHE_ACTIF={titre:t,description:d,dateDebut:db,dateFin:df,vendeurs:vendeurs};
-    g('ms-adm-msg').textContent='\u2705 March\u00e9 activ\u00e9 ! Visible sur la page March\u00e9 de la Semaine.';
-    g('ms-adm-msg').style.color='#5aaa7a';
+    if(df<db){g('ms-adm-msg').textContent='La date de fin doit suivre la date de début.';g('ms-adm-msg').style.color='#e05050';return;}
+    if(!ids.length){g('ms-adm-msg').textContent='Cochez au moins un produit.';g('ms-adm-msg').style.color='#e05050';return;}
+    btnActiver.disabled=true;
+    (async function(){
+      await kmDB.from('marche_semaine').update({actif:false}).eq('actif',true);
+      var r=await kmDB.from('marche_semaine').insert({titre:t,description:d,date_debut:db,date_fin:df,produit_ids:ids,actif:true});
+      btnActiver.disabled=false;
+      if(r.error){ g('ms-adm-msg').textContent='Erreur : '+r.error.message; g('ms-adm-msg').style.color='#e05050'; return; }
+      g('ms-adm-msg').textContent='\u2705 March\u00e9 publi\u00e9 ! Visible dans la marketplace.';
+      g('ms-adm-msg').style.color='#5aaa7a';
+      await kmLoadMarche();
+    })();
   });
   var btnStop=g('ms-adm-btn-stopper');
-  if(btnStop) btnStop.addEventListener('click',function(){
+  if(btnStop) btnStop.addEventListener('click',async function(){
+    await kmDB.from('marche_semaine').update({actif:false}).eq('actif',true);  /* v68 */
     KM_MARCHE_ACTIF=null;
     g('ms-adm-msg').textContent='March\u00e9 stopp\u00e9.';
     g('ms-adm-msg').style.color='#e09050';
@@ -10147,6 +10209,34 @@ try {
   kmLog('[KM-DB] Connexion Supabase etablie');
 } catch(e) { console.warn('[KM-DB] Supabase non disponible:', e); }
 
+/* v68 — Tarifs et offre de lancement (table km_reglages) */
+var KM_TARIFS = {lancement_gratuit:true, pack_standard:5000, pack_vedette:15000, taux_commission:2, taux_banituri:5};
+function kmLancement(){ return KM_TARIFS.lancement_gratuit === true; }
+function kmPrixPackHtml(montant){
+  var m = Number(montant).toLocaleString('fr-FR');
+  return kmLancement()
+    ? '<s style="opacity:.5;font-size:.6em;font-weight:700">'+m+'</s> 0'
+    : m;
+}
+function kmAppliquerTarifs(){
+  document.body.classList.toggle('km-no-launch', !kmLancement());
+  var k = document.getElementById('km-kpi-commission');
+  if(k) k.innerHTML = kmLancement()
+    ? '<s style="opacity:.45;font-size:.55em">'+KM_TARIFS.taux_commission+'%</s> 0%'
+    : KM_TARIFS.taux_commission+'%';
+  var kl = document.getElementById('km-kpi-commission-l');
+  if(kl) kl.textContent = kmLancement() ? 'Commission offerte au lancement' : 'Commission seulement';
+}
+async function kmLoadReglages(){
+  if(!kmDB) { kmAppliquerTarifs(); return; }
+  try{
+    var r = await kmDB.from('km_reglages').select('valeur').eq('cle','tarifs').maybeSingle();
+    if(r && r.data && r.data.valeur) KM_TARIFS = Object.assign(KM_TARIFS, r.data.valeur);
+  }catch(e){}
+  kmAppliquerTarifs();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kmLoadReglages); else kmLoadReglages();
+
 async function kmLoadLivreurs(){
   if(!kmDB) return;
   try{
@@ -10783,14 +10873,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v67b — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v68 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=67b')
+      navigator.serviceWorker.register('/sw.js?v=68')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v67b enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v68 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
