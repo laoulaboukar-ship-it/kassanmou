@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v75b-kassanmou-2026">
+<meta name="km-version" content="v75c-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -6309,7 +6309,7 @@ function kmInitAuth() {
       kmIsAdmin = kmUser ? kmCheckAdmin(kmUser.email) : false;
       console.log('[KM-AUTH] Session restaurée:', kmUser.email, '| Admin:', kmIsAdmin);
       /* Si admin revient sur le site avec session active -> dashboard auto */
-      if (kmIsAdmin) {
+      if (kmIsAdmin && !window._kmRecovery) {
         renderDash('overview');
         goTo('dashboard');
         toast('Session restaurée. Bienvenue !');
@@ -10198,6 +10198,8 @@ var kmWarn = function(){
   console.warn.apply(console, arguments);
 };
 var kmDB = null;
+/* v75c — mémoriser AVANT l'initialisation Supabase (qui efface l'adresse) qu'on arrive d'un lien « mot de passe » */
+window._kmRecovery = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
 try {
   kmDB = supabase.createClient(KM_SUPABASE_URL, KM_SUPABASE_KEY);
   kmLog('[KM-DB] Connexion Supabase etablie');
@@ -10892,14 +10894,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v75b — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v75c — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=75b')
+      navigator.serviceWorker.register('/sw.js?v=75c')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v75b enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v75c enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -11259,22 +11261,32 @@ function kmRenderMarche() {
    On écoute cet événement et on affiche le modal de nouveau mot de passe. */
 (function kmHandlePasswordReset(){
   var params = new URLSearchParams(window.location.search);
-  var isReset = params.get('reset') === '1';
+  var isReset = params.get('reset') === '1' || window._kmRecovery;
   if(!isReset) return;
 
   /* Attendre que kmDB soit prêt */
   function waitAndListen(){
     if(!window.kmDB){ setTimeout(waitAndListen, 400); return; }
     kmDB.auth.onAuthStateChange(function(event, session){
-      if(event === 'PASSWORD_RECOVERY'){
+      if(event === 'PASSWORD_RECOVERY' && !window._kmRpOpen){
         openKmResetPasswordModal(session);
       }
     });
+    /* v75c — l'événement PASSWORD_RECOVERY part souvent avant qu'on l'écoute : on vérifie aussi la session */
+    function verifier(n){
+      kmDB.auth.getSession().then(function(r){
+        var ses = r && r.data ? r.data.session : null;
+        if(ses && window._kmRecovery && !window._kmRpOpen){ openKmResetPasswordModal(ses); return; }
+        if(!ses && n < 10) setTimeout(function(){ verifier(n+1); }, 500);
+      });
+    }
+    verifier(0);
   }
   waitAndListen();
 })();
 
 function openKmResetPasswordModal(session){
+  window._kmRpOpen = true;
   var box  = g('mbox');
   var veil = g('mveil');
   if(!box||!veil) return;
