@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v72-kassanmou-2026">
+<meta name="km-version" content="v73-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -3455,6 +3455,7 @@ select.adm-input option{background:#0F1F0A;color:#fff}
   <button class="adm-tab" data-atab="livreurs">🛵 Livreurs</button>
   <button class="adm-tab" data-atab="commandes_admin">📦 Commandes</button>
   <button class="adm-tab" data-atab="marche_admin">🛒 Marché Semaine</button>
+  <button class="adm-tab" data-atab="reglages_admin">⚙️ Réglages</button>
   <button class="adm-tab" data-atab="banituri_gestion" id="tab-banituri-gestion">🌿 Banituri</button>
 </div>
 <div class="adm-body" id="dash-body"></div>
@@ -5154,6 +5155,7 @@ function renderDash(tab){
   else if(tab==='livreurs')         dashLivreurs();
   else if(tab==='commandes_admin')  dashCommandes();
   else if(tab==='marche_admin')     dashMarcheAdmin();
+  else if(tab==='reglages_admin')   dashReglages();
   else if(tab==='banituri_gestion') dashBanituriGestion();
   /* Show Banituri tab only to relevant admins */
   var banTab = document.getElementById('tab-banituri-gestion');
@@ -5999,7 +6001,7 @@ async function doValiderProduit(id,code){
     }
 
     /* Succès — afficher le résultat et le bouton WhatsApp vendeur */
-    toast("✅ Produit validé ! Commission enregistrée."+(efData.compte_cree ? " Compte vendeur créé." : ""));
+    toast("✅ Produit validé !"+(efData.compte_cree ? (efData.compte_email_envoye ? " Lien d'accès envoyé au vendeur par e-mail." : " Compte vendeur créé — envoyez-lui le lien par WhatsApp.") : ""));
     console.log('[KM-VALID] ✅ Validé:', efData.produit_nom,
       '| Commission:', efData.commission, 'FCFA',
       '| Compte créé:', efData.compte_cree);
@@ -6019,7 +6021,9 @@ async function doValiderProduit(id,code){
     if(efData.vendeur_tel){
       var msgWA = 'Bonjour, votre produit "'+efData.produit_nom+'" a été validé sur Kassan\'Mou ✅\n'
         +'Vous pouvez maintenant recevoir des commandes.\n'
-        +(efData.compte_cree ? 'Votre compte vendeur a été créé. Email: '+efData.compte_email+'\nMot de passe temporaire: '+efData.compte_password+'\n' : '')
+        +(efData.compte_cree ? 'Votre espace vendeur est prêt (e-mail : '+efData.compte_email+').\n'
+            +(efData.compte_email_envoye ? 'Vous avez reçu un e-mail pour choisir votre mot de passe.\n' : '')
+            +(efData.compte_lien ? 'Choisissez votre mot de passe ici (lien à usage unique) : '+efData.compte_lien+'\n' : '') : '')
         +'Connectez-vous sur https://www.kassanmou.com\n_Kassan\'Mou_';
       var waUrl = 'https://wa.me/'+efData.vendeur_tel.replace(/[^0-9]/g,'')+
         '?text='+encodeURIComponent(msgWA);
@@ -6035,195 +6039,8 @@ async function doValiderProduit(id,code){
   }
 }
 
-/* ══════════════════════════════════════════════════════════
-   v44 — kmCreerCompteVendeur
-   Crée automatiquement un compte Supabase Auth pour le vendeur
-   et lui envoie un email pour définir son mot de passe
-   Utilise l'API Admin Supabase via une edge function ou
-   la méthode signUp avec un mot de passe temporaire
-══════════════════════════════════════════════════════════ */
-async function kmCreerCompteVendeur(vendeur, produit){
-  if(!kmDB || !vendeur || !vendeur.email) return;
-  var email = vendeur.email.trim().toLowerCase();
-
-  try{
-    /* Vérifier si le vendeur a déjà un compte Auth */
-    var authCheck = await kmDB.from('vendeurs')
-      .select('auth_user_id').eq('id',vendeur.id).single();
-
-    if(authCheck.data && authCheck.data.auth_user_id){
-      console.log('[KM-AUTH-v44] Vendeur a déjà un compte Auth:', email);
-      return;
-    }
-
-    /* Générer un mot de passe temporaire sécurisé */
-    var tmpPwd = 'KM-' + Math.random().toString(36).substr(2,8).toUpperCase()
-               + Math.random().toString(36).substr(2,4);
-
-    /* Créer le compte via signUp */
-    var signRes = await kmDB.auth.signUp({
-      email: email,
-      password: tmpPwd,
-      options:{
-        data:{
-          nom:        vendeur.nom || '',
-          telephone:  vendeur.telephone || '',
-          role:       'vendeur',
-          vendeur_id: vendeur.id
-        },
-        emailRedirectTo: 'https://www.kassanmou.com/?page=vendeur'
-      }
-    });
-
-    if(signRes.error){
-      /* Si l'email existe déjà dans Auth, on récupère l'user_id */
-      if(signRes.error.message && signRes.error.message.toLowerCase().includes('already')){
-        console.log('[KM-AUTH-v44] Email déjà dans Auth — liaison en cours:', email);
-        /* Tenter de lier via lookup */
-        await kmLierVendeurExistant(vendeur, email);
-      } else {
-        console.warn('[KM-AUTH-v44] Erreur signUp:', signRes.error.message);
-      }
-      return;
-    }
-
-    var newUserId = signRes.data && signRes.data.user ? signRes.data.user.id : null;
-
-    if(newUserId){
-      /* Lier l'auth_user_id dans la table vendeurs */
-      await kmDB.from('vendeurs')
-        .update({auth_user_id: newUserId})
-        .eq('id', vendeur.id);
-
-      /* Créer le profil dans profiles */
-      await kmDB.from('profiles').upsert({
-        id:    newUserId,
-        email: email,
-        role:  'vendeur'
-      }, {onConflict:'id'});
-
-      console.log('[KM-AUTH-v44] ✅ Compte vendeur créé:', email, '| UserID:', newUserId);
-
-      /* Envoyer l'email de bienvenue avec instructions */
-      await kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email);
-
-      /* Bouton WhatsApp admin pour informer le vendeur */
-      kmAfficherBanniereCompteVendeur(vendeur, produit, tmpPwd);
-    }
-
-  }catch(e){
-    console.warn('[KM-AUTH-v44] Exception:', e);
-  }
-}
-
-/* Lier un vendeur dont l'email existe déjà dans Auth */
-async function kmLierVendeurExistant(vendeur, email){
-  try{
-    /* Chercher dans profiles par email */
-    var pR = await kmDB.from('profiles').select('id').eq('email',email).maybeSingle();
-    if(pR.data && pR.data.id){
-      await kmDB.from('vendeurs').update({auth_user_id:pR.data.id}).eq('id',vendeur.id);
-      console.log('[KM-AUTH-v44] Vendeur lié au compte existant:', pR.data.id);
-    }
-  }catch(e){ console.warn('[KM-AUTH-v44] Liaison existant:', e); }
-}
-
-/* Email de bienvenue avec mot de passe temporaire */
-async function kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email){
-  if(!email) return;
-  try{
-    var nomVend = vendeur.nom || 'Vendeur';
-    var nomProd = produit ? (produit.nom||'votre produit') : 'votre produit';
-    var corps = [
-      "Bonjour "+nomVend+",",
-      "",
-      "Votre produit \""+nomProd+"\" a été validé et est maintenant EN LIGNE sur Kassan'Mou !",
-      "",
-      "=== VOTRE ESPACE VENDEUR ===",
-      "Un compte a été créé automatiquement pour vous.",
-      "Accédez à votre espace sur : https://www.kassanmou.com",
-      "",
-      "Email     : "+email,
-      "Mot de passe temporaire : "+tmpPwd,
-      "",
-      "⚠️ Connectez-vous et changez votre mot de passe dès que possible.",
-      "",
-      "=== TARIF & COMMISSION ===",
-      (kmLancement() ? "Offre de lancement : publication OFFERTE (au lieu de 5 000 FCFA / an)" : "Publication : 5 000 FCFA / an (jusqu'à épuisement du produit)"),
-      (kmLancement() ? "Commission Kassan'Mou : 0% pendant le lancement (2% ensuite sur chaque vente)" : "Commission Kassan'Mou : 2% sur chaque vente réalisée via la plateforme"),
-      "Ex: 100 000 FCFA vendus = 2 000 FCFA de commission (hors offre de lancement)",
-      "",
-      "Depuis votre espace vendeur vous pouvez suivre :",
-      "- Vos produits en ligne",
-      "- Vos ventes et commandes",
-      "- Vos commissions dues et payées",
-      "",
-      "Contact : WhatsApp +227 99 85 15 32",
-      "Email   : kassanmou@gmail.com",
-      "",
-      "Bienvenue sur Kassan\'Mou — Le pont commercial du Niger !"
-    ].join("\n");
-
-    var _okB = await kmEmail('destinataire', "✅ Votre produit est en ligne — Accès espace vendeur", corps, email, nomVend);
-    if(!_okB && typeof emailjs !== 'undefined') await emailjs.send(EJS.serviceId, EJS.templateVendeur, {
-      to_email:    email,
-      to_name:     nomVend,
-      subject:     "✅ Votre produit est en ligne — Accès espace vendeur",
-      message:     corps,
-      produit_nom: nomProd,
-      pack_nom:    "Standard",
-      pack_prix:   kmLancement() ? "Offert (lancement)" : "5 000 FCFA/an",
-      date_exp:    "Jusqu'à épuisement du produit"
-    });
-    console.log('[KM-AUTH-v44] Email compte vendeur envoyé à:', email);
-  }catch(e){ console.warn('[KM-AUTH-v44] Email bienvenue:', e); }
-}
-
-/* Bannière admin avec bouton WhatsApp pour informer le vendeur du mot de passe */
-function kmAfficherBanniereCompteVendeur(vendeur, produit, tmpPwd){
-  var body = document.getElementById('dash-body');
-  if(!body) return;
-  var old = document.getElementById('km-compte-banner');
-  if(old) old.remove();
-
-  var tel = (vendeur.telephone||'').replace(/[^0-9]/g,'');
-  if(tel.length <= 8) tel = '227'+tel;
-
-  var nomProd = produit ? (produit.nom||'le produit') : 'le produit';
-  var nomVend = vendeur.nom || 'le vendeur';
-
-  var waMsg = '🎉 Bonjour *'+nomVend+'* !\n\n'
-    +'Votre produit *"'+nomProd+'"* est maintenant EN LIGNE sur Kassan\'Mou !\n\n'
-    +'=== VOTRE ESPACE VENDEUR ===\n'
-    +'🌐 Site : https://www.kassanmou.com\n'
-    +'📧 Email : '+vendeur.email+'\n'
-    +'🔑 Mot de passe temporaire : *'+tmpPwd+'*\n\n'
-    +'⚠️ Changez votre mot de passe à la première connexion.\n\n'
-    +'=== TARIF ===\n'
-    +'📅 Publication : 5 000 FCFA/an jusqu\'à épuisement du produit\n'
-    +'💰 Commission : 2% sur chaque vente\n\n'
-    +'_Kassan\'Mou — Le pont commercial du Niger_ 🌿';
-
-  var waUrl = 'https://wa.me/'+tel+'?text='+encodeURIComponent(waMsg);
-
-  var banner = document.createElement('div');
-  banner.id = 'km-compte-banner';
-  banner.style.cssText = 'background:linear-gradient(135deg,rgba(45,90,27,.2),rgba(45,90,27,.08));border:2px solid rgba(45,90,27,.4);border-radius:14px;padding:16px;margin:0 0 16px 0';
-  banner.innerHTML =
-    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
-   +'<div style="width:32px;height:32px;border-radius:50%;background:var(--Ok);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔑</div>'
-   +'<div style="font-weight:700;font-size:14px;color:#fff">Compte vendeur créé — '+kmEsc(nomVend)+'</div>'
-   +'</div>'
-   +'<div style="font-size:12px;color:rgba(255,255,255,.6);margin-bottom:4px">📧 '+kmEsc(vendeur.email)+'</div>'
-   +'<div style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--G);background:rgba(0,0,0,.3);padding:8px 12px;border-radius:8px;margin-bottom:12px">'
-   +'Mot de passe temporaire : <strong>'+kmEsc(tmpPwd)+'</strong>'
-   +'</div>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
-   +(tel?'<a href="'+waUrl+'" target="_blank" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;background:#25D366;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px">📱 Envoyer les accès par WhatsApp</a>':'')
-   +'<button onclick="document.getElementById(\'km-compte-banner\').remove()" style="padding:10px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer;font-family:Outfit,sans-serif;font-size:13px">Fermer</button>'
-   +'</div>';
-  body.insertBefore(banner, body.firstChild);
-}
+/* v73 — l'ancienne création de compte avec mot de passe temporaire (navigateur) est supprimée :
+   le serveur (valider-produit) crée le compte et envoie un lien à usage unique. */
 /* ══════════════════════════════════════════════════════════
    v65a — doRefuserProduit
    1. Met le produit à "refusé" dans Supabase
@@ -8800,6 +8617,78 @@ function wire(){
 /* ══════════════════════════════════════════
 
 /* ── MARCHE SEMAINE ADMIN ──────────────────────────── */
+
+/* ══════════════════════════════════════════
+   v73 — RÉGLAGES (offre de lancement, tarifs, règles export) sans SQL
+══════════════════════════════════════════ */
+var KM_CATS_EXPORT = [
+  ['cereales','Céréales (mil, sorgho, maïs, riz)'],['mil_sorgho','Mil et sorgho'],['niebe','Niébé'],['arachides','Arachide'],
+  ['legumineuses','Légumineuses'],['oleagineux','Oléagineux (sésame, karité…)'],['legumes','Légumes frais'],['fruits','Fruits'],
+  ['epices','Épices'],['elevage','Élevage (bétail sur pied)'],['peche','Pêche'],['produits_animaux','Produits animaux (cornes, peaux…)'],
+  ['transforme_alim','Agroalimentaire transformé'],['cosmetique','Cosmétique naturel'],['gomme','Gomme arabique'],['sechage','Produits séchés'],
+  ['artisanat','Artisanat'],['vetements','Vêtements et tissus'],['cuir_maroquin','Cuir et maroquinerie']
+];
+async function dashReglages(){
+  var body=g('dash-body'); if(!body) return;
+  if(!kmIsAdmin){ body.innerHTML='<div style="padding:30px;text-align:center">Accès réservé à l\'administrateur.</div>'; return; }
+  await kmLoadReglages();
+  var T=KM_TARIFS, R=KM_EXPORT_REGLES||{};
+  var inp='width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 11px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif';
+  var lab='font-size:12px;color:rgba(240,237,230,.55);display:block;margin-bottom:4px';
+  var card='background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;margin-bottom:18px';
+  var keys=KM_CATS_EXPORT.map(function(c){return c[0];});
+  Object.keys(R.interdits||{}).concat(Object.keys(R.conditionnels||{})).forEach(function(k){ if(keys.indexOf(k)<0){ keys.push(k); KM_CATS_EXPORT.push([k,k]); } });
+  var lignes=KM_CATS_EXPORT.map(function(c){
+    var k=c[0], st=(R.interdits&&R.interdits[k])?'interdit':((R.conditionnels&&R.conditionnels[k])?'condition':'libre');
+    var motif=(R.interdits&&R.interdits[k])||(R.conditionnels&&R.conditionnels[k])||'';
+    return '<div class="rg-row" data-k="'+kmEsc(k)+'" style="display:grid;grid-template-columns:minmax(130px,1fr) 130px 2fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)">'
+      +'<div style="font-size:13px">'+kmEsc(c[1])+'</div>'
+      +'<select class="rg-st" style="'+inp+';padding:7px">'
+      +'<option value="libre"'+(st==='libre'?' selected':'')+'>Exportable</option>'
+      +'<option value="condition"'+(st==='condition'?' selected':'')+'>Sous condition</option>'
+      +'<option value="interdit"'+(st==='interdit'?' selected':'')+'>Interdit</option></select>'
+      +'<input class="rg-motif" placeholder="Motif affiché au vendeur (arrêté, date…)" style="'+inp+';padding:7px" value="'+kmEsc(motif)+'"></div>';
+  }).join('');
+  body.innerHTML='<div style="padding:20px;max-width:860px;margin:0 auto">'
+   +'<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:26px;font-weight:800;color:var(--G);margin-bottom:6px">⚙️ Réglages de la plateforme</h2>'
+   +'<p style="font-size:13px;opacity:.65;margin-bottom:18px">Les changements s\'appliquent à tout le site dès l\'enregistrement.</p>'
+   +'<div style="'+card+'"><div style="font-weight:700;margin-bottom:12px">Offre de lancement et tarifs</div>'
+   +'<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="rg-lancement"'+(T.lancement_gratuit?' checked':'')+' style="width:20px;height:20px"> Offre de lancement active (publication offerte, 0 % de commission)</label>'
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">'
+   +'<div><label style="'+lab+'">Pack Standard (FCFA / an)</label><input type="number" min="0" step="500" id="rg-std" style="'+inp+'" value="'+(Number(T.pack_standard)||0)+'"></div>'
+   +'<div><label style="'+lab+'">Pack Vedette (FCFA / an)</label><input type="number" min="0" step="500" id="rg-ved" style="'+inp+'" value="'+(Number(T.pack_vedette)||0)+'"></div>'
+   +'<div><label style="'+lab+'">Commission par vente (%)</label><input type="number" min="0" max="30" step="0.5" id="rg-com" style="'+inp+'" value="'+(Number(T.taux_commission)||0)+'"></div>'
+   +'<div><label style="'+lab+'">Commission Banituri (%)</label><input type="number" min="0" max="30" step="0.5" id="rg-ban" style="'+inp+'" value="'+(Number(T.taux_banituri)||0)+'"></div>'
+   +'</div><button id="rg-save-tarifs" style="margin-top:14px;background:linear-gradient(135deg,#2d6a4f,#1a5a3f);color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif">Enregistrer les tarifs</button>'
+   +'<div id="rg-msg-tarifs" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>'
+   +'<div style="'+card+'"><div style="font-weight:700;margin-bottom:4px">Règles d\'export par catégorie</div>'
+   +'<div style="font-size:12px;opacity:.6;margin-bottom:10px">Dernière vérification : '+kmEsc(R.verifie_le||'—')+'. « Interdit » bloque l\'option export dans le formulaire vendeur et dans les demandes B2B.</div>'
+   +lignes
+   +'<div style="margin-top:12px"><label style="'+lab+'">Exception AES (texte affiché)</label><input id="rg-aes" style="'+inp+'" value="'+kmEsc(R.exception_aes||'')+'"></div>'
+   +'<button id="rg-save-export" style="margin-top:14px;background:linear-gradient(135deg,#C8612F,#a04525);color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif">Enregistrer les règles d\'export</button>'
+   +'<div id="rg-msg-export" style="font-size:13px;margin-top:8px;min-height:18px"></div></div></div>';
+  function msg(id,t,ok){ var e=g(id); if(e){ e.textContent=t; e.style.color=ok?'#5aaa7a':'#e05050'; } }
+  g('rg-save-tarifs').onclick=async function(){
+    var v={lancement_gratuit:g('rg-lancement').checked, pack_standard:Math.max(0,Math.round(Number(g('rg-std').value)||0)), pack_vedette:Math.max(0,Math.round(Number(g('rg-ved').value)||0)), taux_commission:Math.min(30,Math.max(0,Number(g('rg-com').value)||0)), taux_banituri:Math.min(30,Math.max(0,Number(g('rg-ban').value)||0))};
+    if(!confirm('Enregistrer ces tarifs ?\n\nOffre de lancement : '+(v.lancement_gratuit?'ACTIVE':'ARRÊTÉE')+'\nPack Standard : '+v.pack_standard+' FCFA\nPack Vedette : '+v.pack_vedette+' FCFA\nCommission : '+v.taux_commission+' %\nBanituri : '+v.taux_banituri+' %')) return;
+    var r=await kmDB.from('km_reglages').update({valeur:v}).eq('cle','tarifs').select('cle');
+    if(r.error||!r.data||!r.data.length){ msg('rg-msg-tarifs','Erreur : '+((r.error&&r.error.message)||'enregistrement refusé'),false); return; }
+    KM_TARIFS=Object.assign(KM_TARIFS,v); kmAppliquerTarifs(); msg('rg-msg-tarifs','✅ Tarifs enregistrés et appliqués au site.',true);
+  };
+  g('rg-save-export').onclick=async function(){
+    var it={}, co={};
+    [].slice.call(document.querySelectorAll('.rg-row')).forEach(function(row){
+      var k=row.getAttribute('data-k'), st=row.querySelector('.rg-st').value, mo=row.querySelector('.rg-motif').value.trim();
+      if(st==='interdit') it[k]=mo||'Export interdit.'; else if(st==='condition') co[k]=mo||'Export soumis à conditions.';
+    });
+    var d=new Date(), v={verifie_le:('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(), interdits:it, conditionnels:co, exception_aes:g('rg-aes').value.trim()};
+    if(!confirm('Enregistrer les règles d\'export ?\n\nInterdits : '+(Object.keys(it).join(', ')||'aucun')+'\nSous condition : '+(Object.keys(co).join(', ')||'aucun'))) return;
+    var r=await kmDB.from('km_reglages').update({valeur:v}).eq('cle','export_regles').select('cle');
+    if(r.error||!r.data||!r.data.length){ msg('rg-msg-export','Erreur : '+((r.error&&r.error.message)||'enregistrement refusé'),false); return; }
+    KM_EXPORT_REGLES=v; msg('rg-msg-export','✅ Règles d\'export enregistrées.',true);
+  };
+}
+
 async function dashMarcheAdmin(){
   var body=g('dash-body');
   if(!body) return;
@@ -10949,14 +10838,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v72 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v73 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=72')
+      navigator.serviceWorker.register('/sw.js?v=73')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v72 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v73 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
