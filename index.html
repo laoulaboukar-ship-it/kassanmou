@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v70-kassanmou-2026">
+<meta name="km-version" content="v71-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -3555,6 +3555,21 @@ var _wap = KM_PHONE_RAW;
    Pour regénérer : web-push generate-vapid-keys          */
 var KM_VAPID_PUBLIC = 'BNarhesJoxxD7HQjgvtS4SUzMLU9NjVEXX0biOFH-AGUybZKdX9VDQGQYQMUOjq5G6smMkJeMLIdx49cVuljODA';
 
+/* v71 — Envoi e-mail côté serveur (Brevo via Edge Function envoyer-email). EmailJS reste en secours. */
+async function kmEmail(type, sujet, texte, email, nom){
+  try{
+    var h = (typeof kmAuthHeaders === 'function') ? await kmAuthHeaders() : {'Content-Type':'application/json'};
+    var r = await fetch(KM_SUPABASE_URL + '/functions/v1/envoyer-email', {
+      method:'POST', headers:h,
+      body: JSON.stringify({type:type, sujet:sujet, texte:texte, email:email||'', nom:nom||''})
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(r.ok && j.ok){ console.log('[KM-EMAIL] Brevo OK'); return true; }
+    console.warn('[KM-EMAIL] Brevo refus', r.status, j.error || '');
+  }catch(e){ console.warn('[KM-EMAIL] Brevo indisponible', e); }
+  return false;
+}
+
 /* ── Envoi email automatique vers '+atob('a2Fzc2Fubm91QGdtYWlsLmNvbQ==')+' ── */
 function sendEmailAuto(data, type){
   try{
@@ -3585,13 +3600,15 @@ function sendEmailAuto(data, type){
       lien_valider:    _base + '/?valider=' + _code + '&action=valider',
       lien_refuser:    _base + '/?valider=' + _code + '&action=refuser'
     };
-    emailjs.send('service_5sapdz7', 'template_6sdif0e', params)
-      .then(function(r){
-        console.log('[KM-EMAIL] OK status=' + r.status + ' text=' + r.text);
-      })
-      .catch(function(e){
-        console.warn('[KM-EMAIL] ECHEC:', JSON.stringify(e));
-      });
+    var _sujet = (type === 'commande' ? '🛒 Nouvelle commande' : '📦 Nouveau produit à valider')
+               + (params.nom_produit && params.nom_produit !== '-' ? ' — ' + params.nom_produit : '')
+               + (_code ? ' (' + _code + ')' : '');
+    kmEmail('admin', _sujet, params.message).then(function(ok){
+      if(ok || typeof emailjs === 'undefined') return;
+      emailjs.send('service_5sapdz7', 'template_6sdif0e', params)
+        .then(function(r){ console.log('[KM-EMAIL] EmailJS secours OK status=' + r.status); })
+        .catch(function(e){ console.warn('[KM-EMAIL] ECHEC:', JSON.stringify(e)); });
+    });
   } catch(ex){ console.warn('[KM-EMAIL] Exception:', ex); }
 }
 
@@ -6111,7 +6128,7 @@ async function kmLierVendeurExistant(vendeur, email){
 
 /* Email de bienvenue avec mot de passe temporaire */
 async function kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email){
-  if(typeof emailjs === 'undefined') return;
+  if(!email) return;
   try{
     var nomVend = vendeur.nom || 'Vendeur';
     var nomProd = produit ? (produit.nom||'votre produit') : 'votre produit';
@@ -6130,9 +6147,9 @@ async function kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email){
       "⚠️ Connectez-vous et changez votre mot de passe dès que possible.",
       "",
       "=== TARIF & COMMISSION ===",
-      "Publication : 5 000 FCFA / an (jusqu'à épuisement du produit)",
-      "Commission Kassan'Mou : 2% sur chaque vente réalisée via la plateforme",
-      "Ex: 100 000 FCFA vendus = 2 000 FCFA de commission",
+      (kmLancement() ? "Offre de lancement : publication OFFERTE (au lieu de 5 000 FCFA / an)" : "Publication : 5 000 FCFA / an (jusqu'à épuisement du produit)"),
+      (kmLancement() ? "Commission Kassan'Mou : 0% pendant le lancement (2% ensuite sur chaque vente)" : "Commission Kassan'Mou : 2% sur chaque vente réalisée via la plateforme"),
+      "Ex: 100 000 FCFA vendus = 2 000 FCFA de commission (hors offre de lancement)",
       "",
       "Depuis votre espace vendeur vous pouvez suivre :",
       "- Vos produits en ligne",
@@ -6145,14 +6162,15 @@ async function kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email){
       "Bienvenue sur Kassan\'Mou — Le pont commercial du Niger !"
     ].join("\n");
 
-    await emailjs.send(EJS.serviceId, EJS.templateVendeur, {
+    var _okB = await kmEmail('destinataire', "✅ Votre produit est en ligne — Accès espace vendeur", corps, email, nomVend);
+    if(!_okB && typeof emailjs !== 'undefined') await emailjs.send(EJS.serviceId, EJS.templateVendeur, {
       to_email:    email,
       to_name:     nomVend,
       subject:     "✅ Votre produit est en ligne — Accès espace vendeur",
       message:     corps,
       produit_nom: nomProd,
       pack_nom:    "Standard",
-      pack_prix:   "5 000 FCFA/an",
+      pack_prix:   kmLancement() ? "Offert (lancement)" : "5 000 FCFA/an",
       date_exp:    "Jusqu'à épuisement du produit"
     });
     console.log('[KM-AUTH-v44] Email compte vendeur envoyé à:', email);
@@ -7484,8 +7502,8 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
   var tel      = (vendeur&&vendeur.telephone) || prod.telephone || "";
   var nomVend  = (vendeur&&vendeur.nom)       || "Cher vendeur";
 
-  /* Email via EmailJS */
-  if(email && typeof emailjs !== 'undefined'){
+  /* Email via Brevo (serveur), EmailJS en secours */
+  if(email){
     try{
       var corps = [
         "Bonjour "+nomVend+",",
@@ -7499,8 +7517,8 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
         "Renouvellement: Contactez-nous à l'expiration",
         "",
         "=== COMMISSION KASSAN'MOU ===",
-        "2% sur chaque vente réalisée via la plateforme.",
-        "Exemple : 100 000 FCFA de ventes = 2 000 FCFA de commission.",
+        (kmLancement() ? "0% pendant l'offre de lancement, puis 2% sur chaque vente réalisée via la plateforme." : "2% sur chaque vente réalisée via la plateforme."),
+        "Exemple : 100 000 FCFA de ventes = 2 000 FCFA de commission (hors offre de lancement).",
         "",
         "Cette commission finance votre visibilité mondiale :",
         "- Vos produits sont visibles par nos partenaires en Inde, Vietnam, Europe",
@@ -7516,7 +7534,8 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
         "",
         "Bienvenue sur Kassan\'Mou — Le pont commercial du Niger !"
       ].join("\n");
-      await emailjs.send(EJS.serviceId, EJS.templateVendeur, {
+      var _okV = await kmEmail('destinataire', "✅ Votre produit \""+nomProd+"\" est EN LIGNE !", corps, email, nomVend);
+      if(!_okV && typeof emailjs !== 'undefined') await emailjs.send(EJS.serviceId, EJS.templateVendeur, {
         to_email:    email,
         to_name:     nomVend,
         subject:     "✅ Votre produit \""+nomProd+"\" est EN LIGNE !",
@@ -10928,14 +10947,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v70 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v71 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=70')
+      navigator.serviceWorker.register('/sw.js?v=71')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v70 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v71 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
