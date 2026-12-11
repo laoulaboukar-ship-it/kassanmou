@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v73-kassanmou-2026">
+<meta name="km-version" content="v73b-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -8633,7 +8633,7 @@ async function dashReglages(){
   if(!kmIsAdmin){ body.innerHTML='<div style="padding:30px;text-align:center">Accès réservé à l\'administrateur.</div>'; return; }
   await kmLoadReglages();
   var T=KM_TARIFS, R=KM_EXPORT_REGLES||{};
-  var inp='width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 11px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif';
+  var inp='width:100%;background:#1b2a14;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 11px;color:#F0EDE6;font-size:14px;font-family:Outfit,sans-serif';
   var lab='font-size:12px;color:rgba(240,237,230,.55);display:block;margin-bottom:4px';
   var card='background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;margin-bottom:18px';
   var keys=KM_CATS_EXPORT.map(function(c){return c[0];});
@@ -8649,7 +8649,7 @@ async function dashReglages(){
       +'<option value="interdit"'+(st==='interdit'?' selected':'')+'>Interdit</option></select>'
       +'<input class="rg-motif" placeholder="Motif affiché au vendeur (arrêté, date…)" style="'+inp+';padding:7px" value="'+kmEsc(motif)+'"></div>';
   }).join('');
-  body.innerHTML='<div style="padding:20px;max-width:860px;margin:0 auto">'
+  body.innerHTML='<div style="padding:20px;max-width:860px;margin:0 auto;color:#F0EDE6">'
    +'<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:26px;font-weight:800;color:var(--G);margin-bottom:6px">⚙️ Réglages de la plateforme</h2>'
    +'<p style="font-size:13px;opacity:.65;margin-bottom:18px">Les changements s\'appliquent à tout le site dès l\'enregistrement.</p>'
    +'<div style="'+card+'"><div style="font-weight:700;margin-bottom:12px">Offre de lancement et tarifs</div>'
@@ -8707,17 +8707,17 @@ async function dashMarcheAdmin(){
     '<div style="font-size:12px;font-weight:700;color:var(--O);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">March\u00e9 actif : '+(m?'<span style=\"color:#5aaa7a\">OUI</span>':'<span style=\"color:#e05050\">NON</span>')+'</div>'+
     '<div style="display:grid;gap:12px">'+
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Titre</label>'+
-    '<input id="ms-adm-titre" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif" value="'+titre.replace(/"/g,'&quot;')+'"></div>'+
+    '<input id="ms-adm-titre" style="width:100%;background:#1b2a14;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:#F0EDE6;font-size:14px;font-family:Outfit,sans-serif" value="'+titre.replace(/"/g,'&quot;')+'"></div>'+
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Description</label>'+
-    '<textarea id="ms-adm-desc" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif;min-height:80px;resize:vertical">'+desc+'</textarea></div>'+
+    '<textarea id="ms-adm-desc" style="width:100%;background:#1b2a14;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:#F0EDE6;font-size:14px;font-family:Outfit,sans-serif;min-height:80px;resize:vertical">'+desc+'</textarea></div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Date d\u00e9but</label>'+
-    '<input type="date" id="ms-adm-debut" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif" value="'+dateDebut+'"></div>'+
+    '<input type="date" id="ms-adm-debut" style="width:100%;background:#1b2a14;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:#F0EDE6;font-size:14px;font-family:Outfit,sans-serif" value="'+dateDebut+'"></div>'+
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Date fin</label>'+
-    '<input type="date" id="ms-adm-fin" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 12px;color:var(--S);font-size:14px;font-family:Outfit,sans-serif" value="'+dateFin+'"></div>'+
+    '<input type="date" id="ms-adm-fin" style="width:100%;background:#1b2a14;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:#F0EDE6;font-size:14px;font-family:Outfit,sans-serif" value="'+dateFin+'"></div>'+
     '</div>'+
     '<div><label style="font-size:12px;color:rgba(240,237,230,.5);display:block;margin-bottom:4px">Produits mis en avant (cochez)</label>'+
-    '<div id="ms-adm-prods" style="max-height:260px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--S)">Chargement des produits en ligne…</div></div>'+
+    '<div id="ms-adm-prods" style="max-height:260px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:13px;color:#F0EDE6">Chargement des produits en ligne…</div></div>'+
     '</div></div>'+
     '<div style="display:flex;gap:12px;margin-bottom:12px">'+
     '<button id="ms-adm-btn-activer" style="flex:1;background:linear-gradient(135deg,#2d6a4f,#1a5a3f);color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:Outfit,sans-serif">Activer ce march\u00e9</button>'+
@@ -10838,14 +10838,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v73 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v73b — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=73')
+      navigator.serviceWorker.register('/sw.js?v=73b')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v73 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v73b enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
