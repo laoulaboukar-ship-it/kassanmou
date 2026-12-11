@@ -1,10 +1,10 @@
-/* Kassan'Mou SW v69 — www.kassanmou.net
+/* Kassan'Mou SW v70 — www.kassanmou.com
    ✅ Push Notifications
    ✅ Cache hors-ligne produits
    ✅ Stratégie Network-first avec fallback
 */
 
-var VERSION   = 'v69';
+var VERSION   = 'v70';
 var CACHE     = 'km-' + VERSION;
 var CACHE_API = 'km-api-' + VERSION;   /* Cache produits Supabase */
 
@@ -159,7 +159,7 @@ self.addEventListener('notificationclick', function(e) {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(wins) {
       /* Si une fenêtre Kassan'Mou est déjà ouverte, la focus */
       for (var i = 0; i < wins.length; i++) {
-        if (wins[i].url.includes('kassanmou.net') && 'focus' in wins[i]) {
+        if (wins[i].url.includes('kassanmou.') && 'focus' in wins[i]) {
           wins[i].focus();
           wins[i].navigate(targetUrl);
           return;
@@ -181,4 +181,4 @@ self.addEventListener('message', function(e) {
   }
 });
 
-console.log('[KM-SW] ' + VERSION + ' actif — www.kassanmou.net | Push ✅ | Cache offline ✅');
+console.log('[KM-SW] ' + VERSION + ' actif — www.kassanmou.com | Push ✅ | Cache offline ✅');

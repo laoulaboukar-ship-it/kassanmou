@@ -3,4 +3,4 @@ Allow: /
 Disallow: /sw.js
 Disallow: /supabase_push_setup.sql
 
-Sitemap: https://www.kassanmou.net/sitemap.xml
+Sitemap: https://www.kassanmou.com/sitemap.xml

@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v69-kassanmou-2026">
+<meta name="km-version" content="v70-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -12,9 +12,9 @@
 <script>if(location.protocol==="http:"&&location.hostname!=="localhost"&&!location.hostname.includes("127.0.0.1")){location.replace("https://"+location.href.substring(7));}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Kassan’Mou, la marketplace du Made in Niger : achetez des produits fabriqués au Niger et exportez-les avec un accompagnement complet (origine certifiée, formalités, logistique). Sésame, gomme arabique, karité, cuir de Maradi, oignon de Galmi.">
-<link rel="canonical" href="https://www.kassanmou.net/">
-<link rel="alternate" hreflang="fr" href="https://www.kassanmou.net/">
-<link rel="alternate" hreflang="en" href="https://www.kassanmou.net/export-from-niger.html">
+<link rel="canonical" href="https://www.kassanmou.com/">
+<link rel="alternate" hreflang="fr" href="https://www.kassanmou.com/">
+<link rel="alternate" hreflang="en" href="https://www.kassanmou.com/export-from-niger.html">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0F1F0A">
 <title>Kassan'Mou — Marketplace Niger · Export B2B International</title>
@@ -34,22 +34,22 @@
 
 <!-- ═══ PWA — Open Graph (partage WhatsApp / réseaux) ═══ -->
 <meta property="og:title" content="Kassan’Mou — Marketplace du Made in Niger · Export">
-<meta property="og:url" content="https://www.kassanmou.net/">
+<meta property="og:url" content="https://www.kassanmou.com/">
 <meta property="og:description" content="Produits fabriqués au Niger, vendus localement et accompagnés à l’export : origine certifiée, formalités, logistique.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Kassan’Mou">
-<meta property="og:image" content="https://www.kassanmou.net/icon-512.png">
+<meta property="og:image" content="https://www.kassanmou.com/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://www.kassanmou.net/#org","name":"Kassan'Mou","url":"https://www.kassanmou.net/","logo":"https://www.kassanmou.net/icon-512.png",
+ {"@type":"Organization","@id":"https://www.kassanmou.com/#org","name":"Kassan'Mou","url":"https://www.kassanmou.com/","logo":"https://www.kassanmou.com/icon-512.png",
   "description":"Marketplace du Made in Niger : vente locale et accompagnement à l'export des produits fabriqués au Niger.",
   "parentOrganization":{"@type":"Organization","name":"Business Bridge Niger"},
   "address":{"@type":"PostalAddress","addressLocality":"Niamey","addressCountry":"NE"},
   "areaServed":["NE","BF","ML","Worldwide"],
   "contactPoint":{"@type":"ContactPoint","telephone":"+227 99 85 15 32","contactType":"customer service","availableLanguage":["fr","en"]}},
- {"@type":"WebSite","@id":"https://www.kassanmou.net/#site","url":"https://www.kassanmou.net/","name":"Kassan'Mou","inLanguage":"fr","publisher":{"@id":"https://www.kassanmou.net/#org"}},
+ {"@type":"WebSite","@id":"https://www.kassanmou.com/#site","url":"https://www.kassanmou.com/","name":"Kassan'Mou","inLanguage":"fr","publisher":{"@id":"https://www.kassanmou.com/#org"}},
  {"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"Quels produits vend Kassan'Mou ?","acceptedAnswer":{"@type":"Answer","text":"Uniquement des produits cultivés, élevés, transformés ou fabriqués au Niger, dont l'origine (région, commune, producteur) est déclarée et contrôlée avant publication."}},
   {"@type":"Question","name":"Kassan'Mou accompagne-t-il l'exportation depuis le Niger ?","acceptedAnswer":{"@type":"Answer","text":"Oui : qualification de la demande, sélection des producteurs, échantillons, certificat d'origine, certificats phytosanitaire ou sanitaire, déclaration en douane et logistique."}},
@@ -3559,7 +3559,7 @@ var KM_VAPID_PUBLIC = 'BNarhesJoxxD7HQjgvtS4SUzMLU9NjVEXX0biOFH-AGUybZKdX9VDQGQY
 function sendEmailAuto(data, type){
   try{
     var _dest = atob('a2Fzc2Fubm91QGdtYWlsLmNvbQ==');
-    var _base = 'https://www.kassanmou.net';
+    var _base = 'https://www.kassanmou.com';
     var _code = data.code || data.refCommande || '';
     var _photos = '';
     if(data.photosUrls && data.photosUrls.length > 0){
@@ -3596,7 +3596,7 @@ function sendEmailAuto(data, type){
 }
 
 function buildEmailProduit(d){
-  var baseUrl = 'https://www.kassanmou.net';
+  var baseUrl = 'https://www.kassanmou.com';
   var validationUrl = baseUrl + '/?valider=' + (d.code||'') + '&action=valider';
   var refusUrl      = baseUrl + '/?valider=' + (d.code||'') + '&action=refuser';
   
@@ -3681,7 +3681,7 @@ function buildWhatsAppMsg(data){
   } else {
     photosTxt = '📸 *Photos :* ' + (data.photos||0) + ' soumise(s)';
   }
-  var baseUrl = 'https://www.kassanmou.net';
+  var baseUrl = 'https://www.kassanmou.com';
   var validerUrl = baseUrl + '/?valider=' + (data.code||'') + '&action=valider';
   var refuserUrl = baseUrl + '/?valider=' + (data.code||'') + '&action=refuser';
   var lines=[
@@ -4969,7 +4969,7 @@ function submitProduct(modes){
     kmSendPush({
       title: '📦 Nouveau produit soumis',
       body:  '"'+(prodData.nom||'Produit')+'" de '+(prodData.nom||'un vendeur')+' attend votre validation.',
-      url:   'https://www.kassanmou.net/?page=dashboard',
+      url:   'https://www.kassanmou.com/?page=dashboard',
       tag:   'nouveau-produit',
       role:  'admin'
     });
@@ -5990,7 +5990,7 @@ async function doValiderProduit(id,code){
       kmSendPush({
         title:      '✅ Produit en ligne !',
         body:       '"'+efData.produit_nom+'" est maintenant visible sur la marketplace.',
-        url:        'https://www.kassanmou.net/?page=vendeur',
+        url:        'https://www.kassanmou.com/?page=vendeur',
         tag:        'produit-valide',
         vendeur_id: efData.vendeur_id
       });
@@ -6001,7 +6001,7 @@ async function doValiderProduit(id,code){
       var msgWA = 'Bonjour, votre produit "'+efData.produit_nom+'" a été validé sur Kassan\'Mou ✅\n'
         +'Vous pouvez maintenant recevoir des commandes.\n'
         +(efData.compte_cree ? 'Votre compte vendeur a été créé. Email: '+efData.compte_email+'\nMot de passe temporaire: '+efData.compte_password+'\n' : '')
-        +'Connectez-vous sur https://www.kassanmou.net\n_Kassan\'Mou_';
+        +'Connectez-vous sur https://www.kassanmou.com\n_Kassan\'Mou_';
       var waUrl = 'https://wa.me/'+efData.vendeur_tel.replace(/[^0-9]/g,'')+
         '?text='+encodeURIComponent(msgWA);
       kmMontrerBoutonWA(waUrl, '📱 Notifier '+efData.vendeur_nom+' sur WhatsApp');
@@ -6052,7 +6052,7 @@ async function kmCreerCompteVendeur(vendeur, produit){
           role:       'vendeur',
           vendeur_id: vendeur.id
         },
-        emailRedirectTo: 'https://www.kassanmou.net/?page=vendeur'
+        emailRedirectTo: 'https://www.kassanmou.com/?page=vendeur'
       }
     });
 
@@ -6122,7 +6122,7 @@ async function kmEnvoyerEmailCompteVendeur(vendeur, produit, tmpPwd, email){
       "",
       "=== VOTRE ESPACE VENDEUR ===",
       "Un compte a été créé automatiquement pour vous.",
-      "Accédez à votre espace sur : https://www.kassanmou.net",
+      "Accédez à votre espace sur : https://www.kassanmou.com",
       "",
       "Email     : "+email,
       "Mot de passe temporaire : "+tmpPwd,
@@ -6175,7 +6175,7 @@ function kmAfficherBanniereCompteVendeur(vendeur, produit, tmpPwd){
   var waMsg = '🎉 Bonjour *'+nomVend+'* !\n\n'
     +'Votre produit *"'+nomProd+'"* est maintenant EN LIGNE sur Kassan\'Mou !\n\n'
     +'=== VOTRE ESPACE VENDEUR ===\n'
-    +'🌐 Site : https://www.kassanmou.net\n'
+    +'🌐 Site : https://www.kassanmou.com\n'
     +'📧 Email : '+vendeur.email+'\n'
     +'🔑 Mot de passe temporaire : *'+tmpPwd+'*\n\n'
     +'⚠️ Changez votre mot de passe à la première connexion.\n\n'
@@ -6252,7 +6252,7 @@ async function doRefuserProduit(id){
     var msgWA = 'Bonjour'+(vendNom?' *'+vendNom+'*':'')+',\n'
       +'Votre produit *"'+prodNom+'"* soumis sur Kassan\'Mou n\'a pas pu être mis en ligne. ❌\n'
       +(motif ? '📌 Motif : '+motif+'\n' : '')
-      +'Vous pouvez corriger et soumettre à nouveau sur https://www.kassanmou.net\n'
+      +'Vous pouvez corriger et soumettre à nouveau sur https://www.kassanmou.com\n'
       +'Pour toute question, contactez-nous.\n_Kassan\'Mou_';
     var waUrl = 'https://wa.me/'+vendTel.replace(/[^0-9]/g,'')+
       '?text='+encodeURIComponent(msgWA);
@@ -7047,7 +7047,7 @@ async function doVendeurForgotPassword(){
 
   try{
     var res = await kmDB.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://www.kassanmou.net/?page=vendeur&reset=1'
+      redirectTo: 'https://www.kassanmou.com/?page=vendeur&reset=1'
     });
     if(res.error){
       kmVlStatus('Erreur : '+(res.error.message||'Impossible d\'envoyer l\'email.'),'error');
@@ -7508,7 +7508,7 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
         "- Mise en relation directe avec des acheteurs internationaux",
         "",
         "=== VOTRE ESPACE VENDEUR ===",
-        "Connectez-vous sur : https://www.kassanmou.net",
+        "Connectez-vous sur : https://www.kassanmou.com",
         "Onglet 'Mon espace' pour suivre vos ventes et commissions.",
         "",
         "Contact : WhatsApp +227 99 85 15 32",
@@ -7560,7 +7560,7 @@ async function kmEnvoyerNotifValidation(prod,vendeur){
             + "• 2% sur chaque vente réalisée via la plateforme\n"
             + "• Exemple : 100 000 FCFA de ventes = 2 000 FCFA\n\n"
             + "🌐 *Votre espace vendeur :*\n"
-            + "https://www.kassanmou.net\n"
+            + "https://www.kassanmou.com\n"
             + "→ Onglet 'Mon espace' pour suivre vos ventes\n\n"
             + "Merci de faire confiance à Kassan'Mou.\n"
             + "Ensemble, faisons rayonner les produits du Niger ! 🇳🇪\n\n"
@@ -9744,7 +9744,7 @@ function kmInitCinetPay(produit, client, transId, montant){
   CinetPay.setConfig({
     apikey:      KM_CINETPAY_APIKEY,
     site_id:     KM_CINETPAY_SITE_ID,
-    notify_url:  'https://www.kassanmou.net/notify',
+    notify_url:  'https://www.kassanmou.com/notify',
     mode:        'PRODUCTION',
     close_after_response: true
   });
@@ -10610,7 +10610,7 @@ async function kmSaveCommande(d) {
     kmSendPush({
       title: '🛒 Nouvelle commande !',
       body:  'Réf '+efData.reference+' — '+(efData.commande ? efData.commande.produit_nom||'' : '')+' reçue.',
-      url:   'https://www.kassanmou.net/?page=dashboard',
+      url:   'https://www.kassanmou.com/?page=dashboard',
       tag:   'nouvelle-commande',
       role:  'admin'
     });
@@ -10620,7 +10620,7 @@ async function kmSaveCommande(d) {
       kmSendPush({
         title:      '📦 Commande reçue !',
         body:       'Quelqu\'un a commandé "'+( efData.commande.produit_nom||'votre produit')+'".',
-        url:        'https://www.kassanmou.net/?page=vendeur',
+        url:        'https://www.kassanmou.com/?page=vendeur',
         tag:        'commande-vendeur',
         vendeur_id: efData.commande.vendeur_id
       });
@@ -10674,7 +10674,7 @@ async function kmSendPush(options){
       body: JSON.stringify({
         title:      options.title      || 'Kassan\'Mou',
         body:       options.body       || '',
-        url:        options.url        || 'https://www.kassanmou.net/',
+        url:        options.url        || 'https://www.kassanmou.com/',
         icon:       options.icon       || '/icon-192.png',
         tag:        options.tag        || 'km-push',
         role:       options.role       || 'all',
@@ -10928,14 +10928,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v69 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v70 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=69')
+      navigator.serviceWorker.register('/sw.js?v=70')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v69 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v70 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {

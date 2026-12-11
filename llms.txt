@@ -1,6 +1,6 @@
 # Kassan'Mou
 
-> Kassan'Mou (www.kassanmou.net) est la marketplace du « Made in Niger » : elle vend au Niger des produits cultivés, élevés, transformés ou fabriqués au Niger, et accompagne leur exportation (origine certifiée, formalités, logistique, paiement). Basée à Niamey, elle fait partie du groupe Business Bridge Niger.
+> Kassan'Mou (www.kassanmou.com) est la marketplace du « Made in Niger » : elle vend au Niger des produits cultivés, élevés, transformés ou fabriqués au Niger, et accompagne leur exportation (origine certifiée, formalités, logistique, paiement). Basée à Niamey, elle fait partie du groupe Business Bridge Niger.
 
 ## Ce que fait Kassan'Mou
 - Marketplace locale : paiement mobile money (Orange Money, Airtel Money, Wave, Flooz), dépôt Nita ou Amana, espèces à la livraison ; livraison à Niamey et en région.
@@ -10,11 +10,11 @@
 - Conformité : la plateforme signale les produits interdits ou soumis à autorisation à l'export.
 
 ## Pages clés
-- [Accueil et marketplace](https://www.kassanmou.net/)
-- [Exporter depuis le Niger](https://www.kassanmou.net/exporter-depuis-le-niger.html)
-- [Importer des produits du Niger](https://www.kassanmou.net/importer-produits-du-niger.html)
-- [Réglementation export du Niger, mise à jour](https://www.kassanmou.net/reglementation-export-niger.html)
-- [Export from Niger (English)](https://www.kassanmou.net/export-from-niger.html)
+- [Accueil et marketplace](https://www.kassanmou.com/)
+- [Exporter depuis le Niger](https://www.kassanmou.com/exporter-depuis-le-niger.html)
+- [Importer des produits du Niger](https://www.kassanmou.com/importer-produits-du-niger.html)
+- [Réglementation export du Niger, mise à jour](https://www.kassanmou.com/reglementation-export-niger.html)
+- [Export from Niger (English)](https://www.kassanmou.com/export-from-niger.html)
 
 ## Contact
 - Téléphone et WhatsApp : +227 99 85 15 32
