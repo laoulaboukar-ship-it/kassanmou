@@ -1,10 +1,10 @@
-/* Kassan'Mou SW v91 — www.kassanmou.com
+/* Kassan'Mou SW v92 — www.kassanmou.com
    ✅ Push Notifications
    ✅ Cache hors-ligne produits
    ✅ Stratégie Network-first avec fallback
 */
 
-var VERSION   = 'v91';
+var VERSION   = 'v92';
 var CACHE     = 'km-' + VERSION;
 var CACHE_API = 'km-api-' + VERSION;   /* Cache produits Supabase */
 
