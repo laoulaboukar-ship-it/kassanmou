@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v82-kassanmou-2026">
+<meta name="km-version" content="v83-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2617,6 +2617,50 @@ html.km-app .bni-ico svg{width:23px;height:23px;display:block}
 html.km-app .bni-post{background:#C49A3C;color:#14110a;box-shadow:0 6px 18px rgba(196,154,60,.35)}
 html.km-app #km-cart-fab{background:#C49A3C;color:#14110a}
 html.km-app #km-cart-fab b{color:#C49A3C;background:#14110a}
+</style>
+<style>/* v83 — thème sombre « fil d'or » pour tous les écrans de l'application */
+html.km-app{
+  --S:#F4F1EA;--Sm:#D9D4C7;--Mu:#A29E94;--Ml:#6E6B63;
+  --CR:#0A0A08;--SD:#17170F;--PC:#26251C;--W:#111110;
+  --B:rgba(255,255,255,.08);--Bw:rgba(200,75,47,.25);
+  --O:#3E8E2A;--Ol:rgba(79,168,58,.14);--Om:#4FA83A;
+  --Tl:rgba(200,75,47,.14);--Gl:rgba(196,154,60,.12);
+  --ss:0 2px 16px rgba(0,0,0,.35);--sm:0 8px 36px rgba(0,0,0,.45);--sl:0 20px 60px rgba(0,0,0,.55);
+}
+html.km-app body{background:#0A0A08}
+html.km-app .detail-sheet{border:1px solid rgba(196,154,60,.18);border-bottom:0}
+html.km-app .dsheet-handle{background:rgba(244,241,234,.25)}
+html.km-app .dsheet-price{color:#C49A3C}
+html.km-app input,html.km-app select,html.km-app textarea{color-scheme:dark}
+/* recherche du marché : une seule ligne */
+.mkt-search-wrap-premium{display:flex;align-items:center}
+.mkt-search-wrap-premium .mkt-sinp-premium{min-width:0}
+html.km-app .mkt-sbtn-premium,html.km-app #btn-publish{display:none}
+/* panier */
+html.km-app .kc-sheet{background:#111110;color:#F4F1EA;border:1px solid rgba(196,154,60,.2);border-bottom:0}
+html.km-app .kc-x{background:rgba(255,255,255,.08);color:#F4F1EA}
+html.km-app .kc-item{border-bottom-color:rgba(255,255,255,.08)}
+html.km-app .kc-emo{background:#1d1d15}
+html.km-app .kc-sub{color:#A29E94}
+html.km-app .kc-qty button{background:#1a1a13;border-color:rgba(255,255,255,.14);color:#F4F1EA}
+html.km-app .kc-tot{border-top-color:#C49A3C}
+html.km-app .kc-btn{background:#C49A3C;color:#14110a}
+html.km-app .kc-btn.wa{background:#25D366;color:#06210f}
+html.km-app .kc-btn.ghost{background:transparent;color:#F4F1EA;border-color:rgba(255,255,255,.18)}
+html.km-app .kc-in{background:#17170F;border-color:rgba(255,255,255,.14);color:#F4F1EA}
+html.km-app .kc-pay{background:#17170F;border-color:rgba(255,255,255,.14);color:#F4F1EA}
+html.km-app .kc-pay.sel{border-color:#C49A3C;background:rgba(196,154,60,.14)}
+html.km-app .kc-note{background:#17170F;color:#D9D4C7;border:1px solid rgba(255,255,255,.06)}
+html.km-app .kc-big{color:#C49A3C}
+html.km-app .kc-steps li:before{background:#C49A3C;color:#14110a}
+/* page Livraison (styles en ligne) */
+html.km-app #page-livraison{background:#0A0A08!important}
+html.km-app #page-livraison [style*="background:#fff"]{background:#111110!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.07)}
+html.km-app #page-livraison [style*="color:#1a2a1a"],html.km-app #page-livraison [style*="color:#1a1a1a"]{color:#F4F1EA!important}
+html.km-app #page-livraison [style*="color:#555"],html.km-app #page-livraison [style*="color:#666"],html.km-app #page-livraison [style*="color:#333"]{color:#B9B4A8!important}
+html.km-app #page-livraison [style*="background:#f"]:not([style*="background:#fff"]){background:#17170F!important}
+html.km-app .lhow-text{color:#B9B4A8!important}
+html.km-app .lhow-text strong{color:#F4F1EA}
 </style>
 </head>
 <body>
@@ -9579,7 +9623,7 @@ function kmWireCarousel(uid){
 }
 
 function renderDetailStep1(p){
-  var dispoLbl = p.dispo==='immediat' ? '✅ Disponible immédiatement' : '📦 Sur commande · ' + p.delai;
+  var dispoLbl = p.dispo==='immediat' ? '✅ Disponible immédiatement' : ('📦 Sur commande' + (p.delai ? ' · ' + p.delai : ''));
   g('detail-content').innerHTML =
     '<div class="order-step">' +
     '<div class="order-progress"><div class="op-step active"></div><div class="op-step"></div><div class="op-step"></div></div>' +
@@ -9599,7 +9643,7 @@ function renderDetailStep1(p){
       '</div>' +
       '<div class="dsheet-meta">' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Disponibilité</div><div class="dsheet-mv">'+dispoLbl+'</div></div>' +
-        '<div class="dsheet-mi"><div class="dsheet-ml">Délai livraison</div><div class="dsheet-mv">⏱ '+p.delai+'</div></div>' +
+        '<div class="dsheet-mi"><div class="dsheet-ml">Délai livraison</div><div class="dsheet-mv">⏱ '+(p.delai||'24 à 48 h à Niamey')+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Catégorie</div><div class="dsheet-mv">'+p.catLbl+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Zone vendeur</div><div class="dsheet-mv">📍 '+kmEsc(p.zone)+'</div></div>' +
       '</div>' +
@@ -11156,14 +11200,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v82 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v83 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=82')
+      navigator.serviceWorker.register('/sw.js?v=83')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v82 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v83 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
