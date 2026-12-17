@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v83-kassanmou-2026">
+<meta name="km-version" content="v83b-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -3614,10 +3614,10 @@ html.km-app .lhow-text strong{color:#F4F1EA}
     <div class="how-block">
       <div class="how-block-title">🛒 Comment acheter sur Kassan'Mou</div>
       <div class="how-block-sub">En moins de 3 minutes, commandez un produit local livré à Niamey.</div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">1</div><div class="how-step-body"><div class="how-step-title">Choisissez votre produit</div><div class="how-step-desc">Parcourez la marketplace, filtrez par catégorie, cliquez sur le produit qui vous intéresse pour voir la fiche complète avec photos et prix.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">2</div><div class="how-step-body"><div class="how-step-title">Passez commande</div><div class="how-step-desc">Cliquez "Commander", entrez votre nom et votre numéro WhatsApp, choisissez votre mode de paiement : Amana, Nita ou Cash au livreur.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">3</div><div class="how-step-body"><div class="how-step-title">Recevez votre livreur</div><div class="how-step-desc">Un livreur Kassan'Mou est automatiquement assigné. Vous recevez son nom et son numéro directement. Contactez-le pour l'heure et le lieu de livraison.</div></div></div>
-      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">4</div><div class="how-step-body"><div class="how-step-title">Confirmez sur WhatsApp</div><div class="how-step-desc">Cliquez le bouton WhatsApp pour envoyer votre commande à l'équipe. Frais de livraison Niamey : 1 000 FCFA.</div></div></div>
+      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">1</div><div class="how-step-body"><div class="how-step-title">Remplissez votre panier</div><div class="how-step-desc">Parcourez le Marché, ouvrez la fiche d'un produit et appuyez sur « Ajouter au panier ». Vous pouvez mélanger des articles de plusieurs vendeurs.</div></div></div>
+      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">2</div><div class="how-step-body"><div class="how-step-title">Validez : une seule livraison</div><div class="how-step-desc">Indiquez votre nom, votre numéro WhatsApp et votre quartier. La livraison à Niamey coûte 1 000 FCFA pour tout le panier, quel que soit le nombre d'articles.</div></div></div>
+      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">3</div><div class="how-step-body"><div class="how-step-title">Faites votre dépôt</div><div class="how-step-desc">Déposez le total (Nita, Wave ou Amana) sur le numéro Kassan'Mou affiché, puis envoyez la capture sur WhatsApp en un appui. Le paiement à la livraison est réservé aux clients sûrs.</div></div></div>
+      <div class="how-step"><div class="how-step-num" style="background:rgba(45,90,27,.3);color:var(--G)">4</div><div class="how-step-body"><div class="how-step-title">Recevez votre livreur</div><div class="how-step-desc">Dès que votre dépôt est validé, vous recevez sur WhatsApp le nom et le numéro de votre livreur, et un lien pour suivre votre commande.</div></div></div>
     </div>
   </div>
 
@@ -11200,14 +11200,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v83 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v83b — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=83')
+      navigator.serviceWorker.register('/sw.js?v=83b')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v83 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v83b enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
