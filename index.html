@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v87-kassanmou-2026">
+<meta name="km-version" content="v88-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2717,6 +2717,9 @@ html.km-app .lhow-text strong{color:#F4F1EA}
 @keyframes kmBob{50%{transform:translateY(-3px)}}
 /* v87 — fiche du livreur */
 .km-pin.moto{cursor:pointer}
+.km-mas{width:72px;height:54px;cursor:pointer;animation:kmBob 1.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.km-mas img{width:100%;height:100%;display:block;transition:transform .4s ease}
+.km-mas.flip img{transform:scaleX(-1)}
 .km-live-hint{position:absolute;left:50%;bottom:calc(100% + 0px);z-index:500}
 .km-live-fic{position:absolute;left:12px;right:12px;bottom:12px;z-index:700;padding:16px;border-radius:20px;background:rgba(14,14,12,.97);border:1px solid rgba(196,154,60,.5);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F4F1EA;font-family:Outfit,sans-serif;transform:translateY(130%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;pointer-events:none}
 .km-live-fic.on{transform:none;opacity:1;pointer-events:auto}
@@ -11291,14 +11294,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v87 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v88 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=87')
+      navigator.serviceWorker.register('/sw.js?v=88')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v87 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v88 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12611,7 +12614,7 @@ async function kmLiveAttach(cmds, box){
       '<div class="km-live-tag"><i></i>EN DIRECT</div>'+
       '<button class="km-live-full" data-kmfull="'+i+'" aria-label="Agrandir la carte">⤢</button>'+
       '<div class="km-live-arr"><b>🛵 Votre livreur est arrivé !</b>Préparez votre code de remise.</div>'+
-      '<div class="km-live-tip" id="km-live-tip-'+i+'" hidden>👆 Touchez 🛵 pour voir votre livreur</div>'+
+      '<div class="km-live-tip" id="km-live-tip-'+i+'" hidden>👆 Touchez la moto pour voir votre livreur</div>'+
       '<div class="km-live-fic" id="km-live-fic-'+i+'"></div>'+
       '<div class="km-live-prog"><b id="km-live-prog-'+i+'"></b></div>'+
       '<div class="km-live-bar"><div class="km-live-eta" id="km-live-eta-'+i+'">…</div><div class="km-live-txt" id="km-live-txt-'+i+'">Recherche de la position du livreur…</div></div>';
@@ -12671,9 +12674,10 @@ async function kmLiveRun(ref, i){
       if(d.statut==='livree'||d.statut==='livrée'){ if(eta) eta.textContent='✅'; if(pr) pr.style.width='100%'; w.classList.remove('arrived'); kmLiveSay(i,'Commande livrée. Merci pour votre confiance !'); kmLiveStop(); return; }
       if(d.lat&&d.lng){
         var p=[d.lat,d.lng];
-        if(!mk){ mk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-pin moto">🛵</div>',iconSize:[38,38],iconAnchor:[19,19]}),zIndexOffset:1000}).addTo(m);
+        if(!mk){ mk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-mas" id="km-mas-'+i+'"><img src="/img/mascotte-moto.png" alt="Livreur Kassan\'Mou"></div>',iconSize:[72,54],iconAnchor:[36,46]}),zIndexOffset:1000}).addTo(m);
           if(mk.on) mk.on('click',function(){ kmLiveFiche(i); });
           var tip=document.getElementById('km-live-tip-'+i); if(tip){ tip.hidden=false; setTimeout(function(){ tip.hidden=true; },7000); } }
+        if(cur){ var me=document.getElementById('km-mas-'+i); if(me&&Math.abs(p[1]-cur[1])>0.00002) me.classList.toggle('flip',p[1]<cur[1]); }
         glide(p);
         if(!trail) trail=L.polyline([p],{color:'#E8C060',weight:4,opacity:.8,dashArray:'6 8'}).addTo(m); else trail.addLatLng(p);
         var ago=d.pos_at?Math.round((Date.now()-Date.parse(d.pos_at))/1000):0, agoT=ago<60?('il y a '+ago+' s'):('il y a '+Math.round(ago/60)+' min');
