@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v90-kassanmou-2026">
+<meta name="km-version" content="v91-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2710,6 +2710,20 @@ html.km-app .lhow-text strong{color:#F4F1EA}
 .km-live.full .km-live-full{top:calc(12px + var(--sat,0px))}
 .km-live.full .km-live-tag{top:calc(14px + var(--sat,0px))}
 .km-live.full .km-live-tip{top:calc(60px + var(--sat,0px))}
+/* v91 — fenêtre flottante (image dans l'image) */
+.km-live-pipb{position:absolute;top:58px;right:10px;z-index:500;width:40px;height:40px;border-radius:12px;border:1px solid rgba(196,154,60,.6);background:rgba(10,10,8,.85);color:#E8C060;font-size:17px;display:none;align-items:center;justify-content:center;cursor:pointer}
+html.km-haspip .km-live-pipb{display:flex}
+.km-live.full .km-live-pipb{top:calc(60px + var(--sat,0px))}
+html.km-pip .km-live.full .km-live-full,html.km-pip .km-live.full .km-live-pipb,html.km-pip .km-live.full .km-live-tip,html.km-pip .km-live.full .km-live-fic,html.km-pip .km-live.full .leaflet-control-attribution{display:none!important}
+html.km-pip .km-live.full .km-live-tag{top:6px;left:6px;padding:3px 7px;font-size:9px}
+html.km-pip .km-live.full .km-live-bar{padding:6px 8px;gap:6px}
+html.km-pip .km-live.full .km-live-eta{font-size:18px}
+html.km-pip .km-live.full .km-live-txt{font-size:11px;line-height:1.25}
+html.km-pip .km-live.full .km-mas{transform:scale(.8)}
+html.km-pip .km-live.full .km-live-arr{padding:8px 10px;border-radius:12px;width:86%}
+html.km-pip .km-live.full .km-live-arr b{font-size:14px}
+html.km-pip .km-live.full .km-live-arr .kc-code{font-size:30px;padding:6px 4px 4px 12px}
+html.km-pip .km-live.full .km-live-arr .kc-hint,html.km-pip .km-live.full .km-live-arr .kc-lbl{font-size:9px;margin-top:4px}
 .km-live-arr{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:600;padding:18px 22px;border-radius:20px;background:rgba(10,10,8,.92);border:1px solid #C49A3C;color:#F4F1EA;text-align:center;font-family:Outfit,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:kmArr 1.6s ease-in-out infinite}
 .km-live-arr b{display:block;font:700 22px 'Cormorant Garamond',Georgia,serif;color:#E8C060;margin-bottom:4px}
 .km-live.arrived .km-live-arr{display:block}
@@ -11326,14 +11340,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v90 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v91 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=90')
+      navigator.serviceWorker.register('/sw.js?v=91')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v90 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v91 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12647,7 +12661,19 @@ function kmKlaxon(){
   }catch(e){}
   try{ if(navigator.vibrate) navigator.vibrate([180,120,180]); }catch(e){}
 }
-function kmLiveStop(){ _kmLiveTimers.forEach(clearInterval); _kmLiveTimers=[]; }
+function kmLiveStop(){ _kmLiveTimers.forEach(clearInterval); _kmLiveTimers=[]; kmPipSet(false); }
+/* v91 — petite fenêtre flottante quand on quitte l'application pendant une course (application Android 1.0.7+) */
+function kmPipP(){ try{ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('KmPip')) return C.registerPlugin('KmPip'); }catch(e){} return null; }
+function kmPipSet(on){ var P=kmPipP(); if(!P) return; document.documentElement.classList.add('km-haspip'); try{ on?P.enable():P.disable(); }catch(e){} }
+window.addEventListener('kmpip',function(e){
+  var on=!!(e&&(e.on===true||e.on==='true'||(e.detail&&e.detail.on)));
+  var w=document.querySelector('.km-live'); var h=document.documentElement;
+  if(on){ h.classList.add('km-pip'); if(w&&!w.classList.contains('full')){ w.classList.add('full'); w._kmPipFull=true; } }
+  else { h.classList.remove('km-pip'); if(w&&w._kmPipFull){ w.classList.remove('full'); w._kmPipFull=false; } }
+  if(w&&w._kmMap) setTimeout(function(){ w._kmMap.invalidateSize(); if(w._kmFit) w._kmFit(); },300);
+});
+window.addEventListener('resize',function(){ document.querySelectorAll('.km-live').forEach(function(w){ if(w._kmMap) w._kmMap.invalidateSize(); }); });
+document.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('[data-kmpip]'):null; if(!b) return; var P=kmPipP(); if(P){ try{ P.enter(); }catch(x){} } });
 async function kmLiveAttach(cmds, box){
   kmLiveStop();
   (cmds||[]).forEach(function(cmd, i){
@@ -12656,13 +12682,14 @@ async function kmLiveAttach(cmds, box){
     w.innerHTML='<div class="km-live-map" id="km-live-map-'+i+'"></div>'+
       '<div class="km-live-tag"><i></i>EN DIRECT</div>'+
       '<button class="km-live-full" data-kmfull="'+i+'" aria-label="Agrandir la carte">⤢</button>'+
+      '<button class="km-live-pipb" data-kmpip="'+i+'" aria-label="Réduire en petite fenêtre">⧉</button>'+
       '<div class="km-live-arr" id="km-live-arr-'+i+'"><b>🛵 Votre livreur est arrivé !</b><span class="kc-msg">Préparez votre code de remise.</span></div>'+
       '<div class="km-live-tip" id="km-live-tip-'+i+'" hidden>👆 Touchez la moto pour voir votre livreur</div>'+
       '<div class="km-live-fic" id="km-live-fic-'+i+'"></div>'+
       '<div class="km-live-prog"><b id="km-live-prog-'+i+'"></b></div>'+
       '<div class="km-live-bar"><div class="km-live-eta" id="km-live-eta-'+i+'">…</div><div class="km-live-txt" id="km-live-txt-'+i+'">Recherche de la position du livreur…</div></div>';
     box.appendChild(w);
-    kmLiveRun(cmd.reference, i);
+    kmLiveRun(cmd.reference, i); kmPipSet(true);
   });
 }
 document.addEventListener('click',function(e){
