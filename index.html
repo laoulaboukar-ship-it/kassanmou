@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v92-kassanmou-2026">
+<meta name="km-version" content="v93-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2908,6 +2908,7 @@ html.km-pip .km-live.full .km-live-arr .kc-hint,html.km-pip .km-live.full .km-li
   <div class="kh-rail"><a class="kh-card" href="export-cornes-de-boeuf-niger.html" style="background-image:linear-gradient(180deg,rgba(10,10,8,.05) 30%,rgba(10,10,8,.92)),url(img/cornes/cornes-boeuf-niger-03-cornes-nettoyees-gros-plan.webp)"><span class="kh-card-k">Asie · Europe</span><span class="kh-card-t">Corne de bœuf</span><span class="kh-card-s">Triée, calibrée</span></a><a class="kh-card" href="export-paprika-tattassey-niger.html" style="background-image:linear-gradient(180deg,rgba(10,10,8,.05) 30%,rgba(10,10,8,.92)),url(img/tattassey/tattassey-niger-01-sechage-poivron-rouge.webp)"><span class="kh-card-k">Diffa</span><span class="kh-card-t">Tattassey</span><span class="kh-card-s">Piment séché</span></a><a class="kh-card" href="export-oignon-galmi-niger.html" data-noimg="1"><span class="kh-card-k">Galmi · Tahoua</span><span class="kh-card-t">Oignon de Galmi</span><span class="kh-card-s">Violet de Galmi</span></a><a class="kh-card" href="export-sesame-niger.html" data-noimg="1"><span class="kh-card-k">Zinder · Maradi</span><span class="kh-card-t">Sésame</span><span class="kh-card-s">Blanc et mélangé</span></a><a class="kh-card" href="export-gomme-arabique-niger.html" data-noimg="1"><span class="kh-card-k">Sahel</span><span class="kh-card-t">Gomme arabique</span><span class="kh-card-s">Acacia senegal</span></a></div>
   <div class="kh-trust"><div><svg class="kh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Paiement<br>vérifié</span></div><div><svg class="kh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg><span>Livreurs<br>vérifiés</span></div><div><svg class="kh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7"/></svg><span>100 %<br>Made in Niger</span></div></div>
   <button class="kh-wa" data-kah="wa"><svg class="kh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2z"/></svg><span>Parler à un conseiller</span></button>
+  <a href="/confidentialite.html" style="display:block;text-align:center;margin:14px 0 4px;font-size:12px;color:#A29E94;text-decoration:none">Confidentialité · Privacy</a>
 </section>
 
 <!-- ╔══════════════════════════════════════╗
@@ -3957,7 +3958,7 @@ html.km-pip .km-live.full .km-live-arr .kc-hint,html.km-pip .km-live.full .km-li
 
   <!-- Bottom bar -->
   <div class="ftbtm">
-    <div>© 2026 Kassan'Mou · Business Bridge Niger · Tous droits réservés</div>
+    <div>© 2026 Kassan'Mou · Business Bridge Niger · Tous droits réservés · <a href="/confidentialite.html" style="color:inherit">Confidentialité</a></div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:rgba(196,154,60,.4)">NIGER → MONDE</div>
   </div>
 </footer>
@@ -6044,6 +6045,7 @@ async function dashTousProduits(){
       '<div style="display:flex;gap:4px;margin-left:6px;flex-shrink:0">'+
         '<button class="adm-btn tp-edit" data-id="'+p.id+'" data-nom="'+encodeURIComponent(p.nom||'')+'" data-prix="'+p.prix+'" data-unite="'+encodeURIComponent(p.unite||'kg')+'" data-statut="'+p.statut+'" data-cat="'+encodeURIComponent(p.categorie||'')+'" title="Modifier" style="padding:7px 10px;font-size:14px;background:rgba(196,154,60,.15);border:1px solid rgba(196,154,60,.3)">✏️</button>'+
         '<button class="adm-btn tp-cash" data-id="'+p.id+'" title="Paiement en espèces à la livraison autorisé ?" style="padding:7px 10px;font-size:13px">💵</button>'+
+        '<button class="adm-btn tp-lourd" data-id="'+p.id+'" title="Produit lourd : livraison spéciale ?" style="padding:7px 10px;font-size:13px">🚚</button>'+
         '<button class="adm-btn adm-btn-g tp-val" data-id="'+p.id+'" data-code="'+kmEsc(p.code_validation)+'" title="Valider" style="padding:7px 10px;font-size:14px">✅</button>'+
         '<button class="adm-btn adm-btn-r tp-del" data-id="'+p.id+'" title="Supprimer" style="padding:7px 10px;font-size:14px">🗑️</button>'+
       '</div>'+
@@ -6063,6 +6065,8 @@ async function dashTousProduits(){
     if (edit) { kmEditProduitModal(edit.dataset); return; }
     var cash = e.target.closest('.tp-cash');
     if (cash) { kmToggleCash(cash); return; }
+    var lrd = e.target.closest('.tp-lourd');
+    if (lrd) { kmToggleLourd(lrd); return; }
   }, { signal: signal });
   kmMarquerCash(body);
 }
@@ -6220,7 +6224,8 @@ async function dashLivreurs(){
   var html=
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
       '<div class="adm-box-title" style="margin:0">Livreurs ('+livs.length+')</div>'+
-      '<button class="adm-btn adm-btn-g" id="btn-add-livreur">+ Ajouter</button>'+
+      '<div style="display:flex;gap:8px"><button class="adm-btn" onclick="kmCarteLivreurs()">🗺️ Carte en direct</button>'+
+      '<button class="adm-btn adm-btn-g" id="btn-add-livreur">+ Ajouter</button></div>'+
     '</div>';
   if(!livs.length){
     html+='<div class="adm-box" style="text-align:center;padding:32px;color:#787874">Aucun livreur enregistré.</div>';
@@ -9818,6 +9823,7 @@ function renderDetailStep1(p){
       '<div class="dsheet-meta">' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Disponibilité</div><div class="dsheet-mv">'+dispoLbl+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Délai livraison</div><div class="dsheet-mv">⏱ '+(p.delai||'24 à 48 h à Niamey')+'</div></div>' +
+        (p.lourd?'<div class="dsheet-mi"><div class="dsheet-ml">Livraison</div><div class="dsheet-mv">🚚 Livraison spéciale (produit lourd) — prix confirmé sur WhatsApp</div></div>':'') +
         '<div class="dsheet-mi"><div class="dsheet-ml">Catégorie</div><div class="dsheet-mv">'+p.catLbl+'</div></div>' +
         '<div class="dsheet-mi"><div class="dsheet-ml">Zone vendeur</div><div class="dsheet-mv">📍 '+kmEsc(p.zone)+'</div></div>' +
       '</div>' +
@@ -10806,6 +10812,7 @@ async function kmLoadProduits() {
           livraison_interville: p.livraison_interville || false,
           produit_frais:        p.produit_frais || false,
           cash_ok:              !!p.paiement_livraison, /* v80 */
+          lourd:                !!p.livraison_speciale, /* v93 */
           /* v52 — partenaire convention */
           vendeur_id: p.vendeur_id || null,
           is_phare:   (p.vendeurs_public && p.vendeurs_public.nom && p.vendeurs_public.nom.toLowerCase().includes('banituri')) || false,
@@ -11374,14 +11381,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v92 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v93 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=92')
+      navigator.serviceWorker.register('/sw.js?v=93')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v92 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v93 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12010,7 +12017,7 @@ async function kmGrossisteVerifier(avecMessage){
 }
 
 function kmGrossisteAppliquer(gr){
-  window.kmGrossiste=gr;
+  window.kmGrossiste=gr; if(gr&&gr.nom) kmNomCompte(gr.nom);
   if(!gr) window.kmPrixGros={};
   document.body.classList.toggle('km-grossiste',!!gr);
   var sub=g('km-gr-bandeau-sub'), bd=g('km-gr-btn-demande'), be=g('km-gr-btn-espace');
@@ -12386,7 +12393,7 @@ function kmCartAdd(p, q, silent){
   if(!p||!p.id) return;
   var a=kmCartGet(), it=a.find(function(i){return String(i.id)===String(p.id);});
   if(it){ it.q+=q; }
-  else a.push({id:p.id, nom:p.nom||'Produit', prix:+p.prix||0, unite:p.unite||'', emoji:p.emoji||'📦', vendeur:p.vendeur||'', cash:!!p.cash_ok, photo:kmCartPhoto(p), q:q});
+  else a.push({id:p.id, nom:p.nom||'Produit', prix:+p.prix||0, unite:p.unite||'', emoji:p.emoji||'📦', vendeur:p.vendeur||'', cash:!!p.cash_ok, lourd:!!p.lourd, photo:kmCartPhoto(p), q:q});
   kmCartSave(a);
   if(!silent && typeof toast==='function') toast('✅ Ajouté au panier');
 }
@@ -12414,6 +12421,8 @@ function kmCartRender(){
      '<div class="kc-row kc-tot"><span>Total à payer</span><span>'+kmFmt(t.tot)+'</span></div></div>'+
      (function(){ var vs={}, nq=0; a.forEach(function(i){ vs[i.vendeur||'?']=1; nq+=i.q; });
         var n=''; if(Object.keys(vs).length>1) n+='<div class="kc-note">📦 Vos articles viennent de plusieurs vendeurs : nous les récupérons chez chacun d\'eux, la livraison peut donc prendre un peu plus de temps.</div>';
+        var lourds=a.filter(function(i){return i.lourd;}).map(function(i){return i.nom;});
+        if(lourds.length) n+='<div class="kc-note">🚚 <b>Livraison spéciale</b> pour : '+kmE(lourds.join(', '))+'. Produit lourd ou volumineux : notre équipe vous confirmera le prix exact de la livraison sur WhatsApp avant l\'envoi.</div>';
         if(nq>10) n+='<div class="kc-note">🚚 Grosse commande : si elle dépasse la capacité d\'une moto, notre équipe vous confirmera le prix de la livraison avant l\'envoi.</div>';
         return n; })()+
      '<button class="kc-btn" data-kc="form">Valider mon panier →</button>'+
@@ -12475,7 +12484,7 @@ async function kmCartSubmit(){
         produitId:i.id, produitNom:i.nom, vendeurNom:i.vendeur, nom:nom, telephone:tel, whatsapp:tel, ville:'Niamey',
         quantite:i.q, prixUnitaire:i.prix, fraisLivraison:(k===0?KM_LIVRAISON:0), montantTotal:i.prix*i.q+(k===0?KM_LIVRAISON:0),
         modePaiement:pay, modeLivraison:'domicile',
-        notes:'Panier '+ref+' · '+payLbl+' · Adresse : '+adr+' · Total panier '+t.tot+' FCFA (livraison '+KM_LIVRAISON+' incluse)',
+        notes:'Panier '+ref+' · '+payLbl+' · Adresse : '+adr+' · Total panier '+t.tot+' FCFA (livraison '+KM_LIVRAISON+' incluse)'+(a.some(function(x){return x.lourd;})?' · LIVRAISON SPÉCIALE À CONFIRMER':''),
         reference:ref+'-'+(k+1), panierRef:ref
       }) : null;
       if(res){ ok++; refs.push(res.reference||(res.commande&&res.commande.reference)||''); }
@@ -12485,7 +12494,7 @@ async function kmCartSubmit(){
   var msg=(pay==='cash'
     ? 'Bonjour Kassan\'Mou, je confirme ma commande (paiement en espèces à la livraison).'
     : 'Bonjour Kassan\'Mou, voici la capture de mon dépôt ('+payLbl+').')+
-    '\n\nPanier : '+ref+'\n'+lignes+'\nLivraison : '+kmFmt(KM_LIVRAISON)+'\nTOTAL : '+kmFmt(t.tot)+
+    '\n\nPanier : '+ref+'\n'+lignes+'\nLivraison : '+kmFmt(KM_LIVRAISON)+(a.some(function(i){return i.lourd;})?' (livraison spéciale à confirmer : produit lourd)':'')+'\nTOTAL : '+kmFmt(t.tot)+
     '\n\nNom : '+nom+'\nTéléphone : '+tel+'\nAdresse : '+adr;
   var wa='https://wa.me/'+(typeof KM_PHONE_RAW!=='undefined'?KM_PHONE_RAW:'22779957932')+'?text='+encodeURIComponent(msg);
   window._kcLast={ref:ref, tot:t.tot, pay:pay, payLbl:payLbl, wa:wa, ok:ok, n:a.length};
@@ -12536,12 +12545,27 @@ document.addEventListener('click', function(e){
   else if(k==='wa'){ var L=window._kcLast||{}; if(L.wa) window.open(L.wa,'_blank'); }
 });
 
+/* v93 — nom du compte connecté (vendeur, grossiste) pour l'accueil « Bonjour [prénom] » */
+function kmNomCompte(nom){
+  nom=String(nom||'').trim(); if(!nom) return;
+  window.KM_USER_NAME=nom; try{ localStorage.setItem('km_compte_nom',nom); }catch(e){}
+  try{ kmBonjour(); }catch(e){}
+}
+(function(){ /* chaque ouverture de l'espace vendeur mémorise le prénom */
+  if(typeof renderVendeurDash!=='function') return;
+  var _r=renderVendeurDash;
+  renderVendeurDash=function(){ try{ if(typeof kmVendeurSession!=='undefined'&&kmVendeurSession&&kmVendeurSession.nom) kmNomCompte(kmVendeurSession.nom); }catch(e){} return _r.apply(this,arguments); };
+})();
+(function kmNomLogout(n){ /* à la déconnexion, on oublie le prénom du compte */
+  try{ if(typeof kmDB!=='undefined'&&kmDB&&kmDB.auth){ kmDB.auth.onAuthStateChange(function(ev){ if(ev==='SIGNED_OUT'){ window.KM_USER_NAME=''; try{ localStorage.removeItem('km_compte_nom'); }catch(e){} } }); return; } }catch(e){}
+  if((n||0)<20) setTimeout(function(){ kmNomLogout((n||0)+1); },500);
+})();
 /* Bonjour [prénom] — accueil de l'application */
 function kmBonjour(){
   try{ /* v82 — date, salutation, dernière commande */
     var d=new Date(), J=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'], M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     var de=document.getElementById('kh-date'); if(de) de.textContent=J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()];
-    var nm=''; try{ nm=window.KM_USER_NAME||localStorage.getItem('km_acheteur_nom')||''; }catch(e){}
+    var nm=''; try{ nm=window.KM_USER_NAME||localStorage.getItem('km_compte_nom')||localStorage.getItem('km_acheteur_nom')||''; }catch(e){}
     var pr=String(nm).trim().split(/\s+/)[0]||'', hh=d.getHours(), sl=(hh>=18||hh<4)?'Bonsoir':'Bonjour';
     var hi=document.getElementById('kh-hi'); if(hi){ hi.textContent=''; hi.appendChild(document.createTextNode(sl+(pr?', ':''))); if(pr){ var b=document.createElement('b'); b.textContent=pr; hi.appendChild(b); } }
     var lc=null; try{ lc=JSON.parse(localStorage.getItem('km_derniere_cmd')||'null'); }catch(e){}
@@ -12553,7 +12577,7 @@ function kmBonjour(){
     }
   }catch(e){}
   var el=document.querySelector('#km-apphome .kah-hello'); if(!el) return;
-  var nom=''; try{ nom=window.KM_USER_NAME||localStorage.getItem('km_acheteur_nom')||''; }catch(e){}
+  var nom=''; try{ nom=window.KM_USER_NAME||localStorage.getItem('km_compte_nom')||localStorage.getItem('km_acheteur_nom')||''; }catch(e){}
   var pre=String(nom).trim().split(/\s+/)[0]||'';
   var h=new Date().getHours(), salut=(h>=18||h<4)?'Bonsoir':'Bonjour';
   el.textContent = pre ? (salut+' '+pre+' 👋') : "Kassan'Mou";
@@ -12575,15 +12599,27 @@ function kmTrackDeepLink(){
 async function kmMarquerCash(body){
   if(typeof kmDB==='undefined'||!kmDB) return;
   try{
-    var r=await kmDB.from('produits').select('id,paiement_livraison');
+    var r=await kmDB.from('produits').select('id,paiement_livraison,livraison_speciale');
     if(r.error) return;
-    var on={}; (r.data||[]).forEach(function(p){ if(p.paiement_livraison) on[p.id]=true; });
+    var on={}, lo={}; (r.data||[]).forEach(function(p){ if(p.paiement_livraison) on[p.id]=true; if(p.livraison_speciale) lo[p.id]=true; });
+    body.querySelectorAll('.tp-lourd').forEach(function(b){
+      var o=!!lo[b.dataset.id]; b.dataset.on=o?'1':'0';
+      b.style.background=o?'rgba(196,154,60,.3)':''; b.style.opacity=o?'1':'.45';
+      b.title=o?'Livraison SPÉCIALE (produit lourd) — cliquer pour revenir à 1 000 FCFA':'Livraison normale 1 000 FCFA — cliquer si le produit est lourd ou volumineux';
+    });
     body.querySelectorAll('.tp-cash').forEach(function(b){
       var o=!!on[b.dataset.id]; b.dataset.on=o?'1':'0';
       b.style.background=o?'rgba(76,175,80,.25)':''; b.style.opacity=o?'1':'.45';
       b.title=o?'Espèces à la livraison AUTORISÉES — cliquer pour exiger le dépôt':'Dépôt obligatoire — cliquer pour autoriser les espèces';
     });
   }catch(e){}
+}
+async function kmToggleLourd(b){
+  var nv=b.dataset.on!=='1';
+  var r=await kmDB.from('produits').update({livraison_speciale:nv}).eq('id',b.dataset.id);
+  if(r.error){ toast('Erreur : '+r.error.message,true); return; }
+  toast(nv?'🚚 Livraison spéciale : l\'acheteur sera prévenu que le prix de livraison est confirmé sur WhatsApp':'Livraison normale (1 000 FCFA) rétablie');
+  kmMarquerCash(b.closest('#dash-body')||document);
 }
 async function kmToggleCash(b){
   var nv=b.dataset.on!=='1';
@@ -13002,6 +13038,45 @@ async function kmChangerLivreur(cmd){
   if(u.error){ toast('Erreur : '+u.error.message,true); return; }
   toast('🛵 '+l.nom+' est maintenant le livreur de '+cmd.reference);
   if(typeof dashCommandes==='function') dashCommandes();
+}
+/* ---------- Centre de contrôle : carte de tous les livreurs en course (v93) ---------- */
+var _kmCarteT=null;
+async function kmCarteLivreurs(){
+  var ov=document.createElement('div'); ov.id='km-carte-liv';
+  ov.style.cssText='position:fixed;inset:0;z-index:99998;background:#0A0A08;display:flex;flex-direction:column';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat,0px)) 14px 10px;color:#F4F1EA;font-family:Outfit,sans-serif;border-bottom:1px solid rgba(196,154,60,.3)">'+
+    '<div style="font:700 20px \'Cormorant Garamond\',Georgia,serif;color:#E8C060;flex:1">Livreurs en direct</div><span id="km-cl-n" style="font-size:12px;color:#A29E94"></span>'+
+    '<button id="km-cl-x" style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(196,154,60,.5);background:none;color:#E8C060;font-size:18px">✕</button></div>'+
+    '<div id="km-cl-map" style="flex:1"></div><div id="km-cl-list" style="max-height:32vh;overflow:auto;padding:8px 12px calc(10px + var(--sab,0px));font-family:Outfit,sans-serif"></div>';
+  document.body.appendChild(ov);
+  var close=function(){ clearInterval(_kmCarteT); _kmCarteT=null; ov.remove(); };
+  ov.querySelector('#km-cl-x').onclick=close;
+  var L; try{ L=await kmLeaflet(); }catch(e){ ov.querySelector('#km-cl-list').innerHTML='<div style="color:#ffaaaa;padding:10px">Carte indisponible (connexion).</div>'; return; }
+  var m=L.map('km-cl-map',{zoomControl:true}).setView([13.5116,2.1254],12); kmTiles(L,m);
+  var marks={}, first=true;
+  async function tick(){
+    var r=await kmDB.from('commandes').select('reference,livreur_id,livreur_nom,livreur_tel,livreur_lat,livreur_lng,livreur_pos_at,client_lat,client_lng,acheteur_nom,statut').eq('statut','en_livraison');
+    var L2=(r.data||[]), seen={}, pts=[], html='';
+    L2.forEach(function(c){
+      var id=c.livreur_id||c.reference, frais=c.livreur_pos_at&&(Date.now()-Date.parse(c.livreur_pos_at))<10*60000;
+      var ago=c.livreur_pos_at?Math.round((Date.now()-Date.parse(c.livreur_pos_at))/60000):null;
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:#F4F1EA;font-size:13px">'+
+        '<span style="width:9px;height:9px;border-radius:50%;background:'+(frais?'#4FA83A':'#E5484D')+'"></span>'+
+        '<div style="flex:1"><b>'+kmE(c.livreur_nom||'Livreur')+'</b> · '+kmE(c.reference)+'<br><span style="color:#A29E94">Client : '+kmE(c.acheteur_nom||'—')+' · '+(ago===null?'pas encore de position':'position il y a '+ago+' min')+'</span></div>'+
+        (c.livreur_tel?'<a href="tel:'+kmE(String(c.livreur_tel).replace(/[^\d+]/g,''))+'" style="color:#E8C060;text-decoration:none;font-size:18px">📞</a>':'')+'</div>';
+      if(c.livreur_lat&&c.livreur_lng&&!seen[id]){
+        seen[id]=1; var p=[c.livreur_lat,c.livreur_lng]; pts.push(p);
+        if(!marks[id]) marks[id]=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-mas" style="width:64px;height:48px">'+KM_MASCOTTE_SVG+'</div>',iconSize:[64,48],iconAnchor:[32,42]})}).addTo(m).bindTooltip(kmE(c.livreur_nom||'Livreur'),{permanent:true,direction:'top',offset:[0,-36]});
+        else marks[id].setLatLng(p);
+      }
+      if(c.client_lat&&c.client_lng) pts.push([c.client_lat,c.client_lng]);
+    });
+    Object.keys(marks).forEach(function(k){ if(!seen[k]){ m.removeLayer(marks[k]); delete marks[k]; } });
+    var n=document.getElementById('km-cl-n'); if(n) n.textContent=L2.length+' course'+(L2.length>1?'s':'')+' en cours';
+    var li=document.getElementById('km-cl-list'); if(li) li.innerHTML=html||'<div style="color:#A29E94;padding:12px;text-align:center">Aucune course en cours pour le moment.</div>';
+    if(first&&pts.length){ m.fitBounds(L.latLngBounds(pts).pad(0.3)); first=false; }
+  }
+  await tick(); _kmCarteT=setInterval(tick,15000); setTimeout(function(){ m.invalidateSize(); },300);
 }
 /* ---------- Centre de contrôle : codes livreurs ---------- */
 async function kmCodeLivreur(id, nom, wa){
