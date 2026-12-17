@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v80-kassanmou-2026">
+<meta name="km-version" content="v80b-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -802,7 +802,10 @@ footer button{background:none!important;border:none!important;-webkit-appearance
 }
 @media(max-width:768px){
   /* MOBILE APP MODE */
-  .page{padding-bottom:var(--bnav)}
+  .page{padding-bottom:24px}
+  footer{padding-bottom:calc(var(--bnav) + 2rem)}
+  html.km-app footer{display:none}
+  html.km-app .page{padding-bottom:calc(var(--bnav) + 16px)}
   #bnav{display:flex}
   #nav .btn-start{display:none}
   .pveil{align-items:flex-end}
@@ -3112,8 +3115,8 @@ html.km-app #km-cart-fab{bottom:calc(var(--bnav,0px) + 14px)}
   <div class="delivery-banner-premium" style="cursor:default">
     <div class="dbp-icon">🛵</div>
     <div class="dbp-text">
-      <div class="dbp-title">Livraison Niamey — 1 000 FCFA</div>
-      <div class="dbp-sub">Notre équipe vous contacte par WhatsApp après votre commande pour organiser la livraison</div>
+      <div class="dbp-title">Livraison Niamey — 1 000 FCFA par panier</div>
+      <div class="dbp-sub">Une seule course, quel que soit le nombre d'articles · le livreur part dès réception de votre dépôt</div>
     </div>
     <div class="dbp-price">1 000 F</div>
   </div>
@@ -3176,7 +3179,7 @@ html.km-app #km-cart-fab{bottom:calc(var(--bnav,0px) + 14px)}
     <div class="mkt-cta-sub" id="km-gr-bandeau-sub">Commerçants, restaurants, exportateurs : accédez aux prix de gros des producteurs et demandez des devis.</div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="btn-mkt-cta" id="km-gr-btn-demande" onclick="kmOuvrirDemandeGrossiste()">Demander un compte grossiste</button>
-      <button class="btn-mkt-cta" id="km-gr-btn-espace" onclick="kmOuvrirConnexionGrossiste()" style="background:transparent;border:1.5px solid currentColor">Espace grossiste</button>
+      <button class="btn-mkt-cta" id="km-gr-btn-espace" onclick="kmOuvrirConnexionGrossiste()" style="background:transparent;border:1.5px solid #E8C060;color:#E8C060;box-shadow:none">Espace grossiste</button>
     </div>
   </div>
 
@@ -3219,19 +3222,19 @@ html.km-app #km-cart-fab{bottom:calc(var(--bnav,0px) + 14px)}
       <div class="lhow-steps">
         <div class="lhow-step">
           <div class="lhow-num">1</div>
-          <div class="lhow-text">Choisissez votre produit sur le <strong>Marché</strong> et passez commande</div>
+          <div class="lhow-text">Remplissez votre <strong>panier</strong> sur le Marché et validez</div>
         </div>
         <div class="lhow-step">
           <div class="lhow-num">2</div>
-          <div class="lhow-text">Sélectionnez votre <strong>mode de paiement</strong> — en ligne ou à la livraison</div>
+          <div class="lhow-text">Faites le <strong>dépôt</strong> du total (Nita, Wave ou Amana) sur le numéro Kassan'Mou</div>
         </div>
         <div class="lhow-step">
           <div class="lhow-num">3</div>
-          <div class="lhow-text">Notre système vous <strong>attribue automatiquement</strong> un livreur disponible dans votre zone</div>
+          <div class="lhow-text">Envoyez la <strong>capture</strong> de votre dépôt sur WhatsApp</div>
         </div>
         <div class="lhow-step">
           <div class="lhow-num">4</div>
-          <div class="lhow-text">Vous recevez le <strong>nom et le numéro direct</strong> de votre livreur — contactez-le à tout moment</div>
+          <div class="lhow-text">Vous recevez la <strong>validation</strong> avec le nom et le numéro de votre livreur</div>
         </div>
       </div>
     </div>
@@ -3252,14 +3255,19 @@ html.km-app #km-cart-fab{bottom:calc(var(--bnav,0px) + 14px)}
         </div>
       </div>
       <div style="margin-top:12px;padding:10px 14px;background:rgba(45,106,79,.08);border-radius:10px;border-left:3px solid #2d6a4f;font-size:12px;color:#1a3a2a;line-height:1.7">
-        💳 <strong>Paiement en ligne :</strong> le règlement s'effectue avant la prise en charge.<br>
-        💵 <strong>Cash à la livraison :</strong> vous réglez directement le livreur à réception.
+        🛵 <strong>Une seule course par panier :</strong> 1 000 FCFA, quel que soit le nombre d'articles.<br>
+        📲 <strong>Dépôt avant livraison :</strong> le livreur part dès que votre dépôt est reçu.<br>
+        💵 <strong>Espèces à la livraison :</strong> réservé à certains produits et à nos <strong>clients sûrs</strong>. Vous devenez client sûr en achetant régulièrement sur Kassan'Mou : notre équipe vous le notifie, et le paiement à la livraison s'ouvre alors pour vous.<br>
+        🚚 <strong>Grosse commande :</strong> au-delà de la capacité d'une moto, le prix de la livraison vous est confirmé avant l'envoi.
       </div>
     </div>
 
     <!-- Nos livreurs -->
-    <div style="font-weight:800;font-size:16px;color:#1a2a1a;margin:20px 0 12px">Nos livreurs partenaires</div>
-    <div id="livraison-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div style="background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)">
+      <div style="font-weight:800;font-size:14px;color:#1a2a1a;margin-bottom:10px">🛵 Nos livreurs</div>
+      <div style="font-size:13px;color:#555;line-height:1.8">Des livreurs vérifiés par Kassan'Mou, attribués à votre commande dès que votre dépôt est validé. Vous recevez leur nom et leur numéro sur WhatsApp.</div>
+    </div>
+    <div id="livraison-list" style="display:none"></div>
 
     <!-- Inter-villes -->
     <div style="background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)">
@@ -11001,14 +11009,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v80 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v80b — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=80')
+      navigator.serviceWorker.register('/sw.js?v=80b')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v80 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v80b enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12039,7 +12047,7 @@ function kmCartForm(){
       '<div class="kc-pay" data-pay="depot_nita">Nita</div><div class="kc-pay" data-pay="depot_wave">Wave</div><div class="kc-pay" data-pay="depot_amana">Amana</div>'+
       '<div class="kc-pay cash" data-pay="cash" id="kc-cash" style="display:'+(allCash?'block':'none')+'">💵 Espèces à la livraison</div>'+
     '</div>'+
-    '<div class="kc-note">💡 Vous faites un dépôt du montant total sur le numéro Kassan\'Mou, puis vous envoyez la capture sur WhatsApp. Le livreur part dès que le dépôt est reçu.</div>'+
+    '<div class="kc-note">💡 Vous faites un dépôt du montant total sur le numéro Kassan\'Mou, puis vous envoyez la capture sur WhatsApp. Le livreur part dès que le dépôt est reçu.<br>💵 Le paiement à la livraison est réservé à nos clients sûrs : achetez régulièrement et nous vous l\'ouvrons.</div>'+
     '<button class="kc-btn" data-kc="submit" id="kc-submit">Confirmer la commande</button>'+
     '<button class="kc-btn ghost" data-kc="back">← Retour au panier</button>';
   window._kcPay='';
