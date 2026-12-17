@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v86-kassanmou-2026">
+<meta name="km-version" content="v87-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2715,6 +2715,22 @@ html.km-app .lhow-text strong{color:#F4F1EA}
 @keyframes kmArr{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
 .km-pin.moto{animation:kmBob 1.4s ease-in-out infinite}
 @keyframes kmBob{50%{transform:translateY(-3px)}}
+/* v87 — fiche du livreur */
+.km-pin.moto{cursor:pointer}
+.km-live-hint{position:absolute;left:50%;bottom:calc(100% + 0px);z-index:500}
+.km-live-fic{position:absolute;left:12px;right:12px;bottom:12px;z-index:700;padding:16px;border-radius:20px;background:rgba(14,14,12,.97);border:1px solid rgba(196,154,60,.5);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#F4F1EA;font-family:Outfit,sans-serif;transform:translateY(130%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;pointer-events:none}
+.km-live-fic.on{transform:none;opacity:1;pointer-events:auto}
+.km-live-fic .kf-fh{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.km-live-fic .kf-ph{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #C49A3C;background:#C49A3C;color:#0A0A08;display:flex;align-items:center;justify-content:center;font:800 26px 'Cormorant Garamond',Georgia,serif;flex:none}
+.km-live-fic .kf-nm{font:700 20px 'Cormorant Garamond',Georgia,serif;color:#E8C060}
+.km-live-fic .kf-sb{font-size:13px;color:#A29E94;margin-top:2px}
+.km-live-fic .kf-vf{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;background:rgba(79,168,58,.15);color:#6FCF5A;font-size:11px;font-weight:700}
+.km-live-fic .kf-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.km-live-fic .kf-bt a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;border-radius:14px;text-decoration:none;font-size:12px;font-weight:600;color:#F4F1EA;background:#1C1C17;border:1px solid rgba(255,255,255,.08)}
+.km-live-fic .kf-bt a.wa{background:#128C4A;border-color:#25D366}
+.km-live-fic .kf-bt a span{font-size:20px}
+.km-live-fic .kf-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#A29E94;font-size:20px;cursor:pointer}
+.km-live-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:520;padding:7px 12px;border-radius:20px;background:rgba(10,10,8,.85);color:#E8C060;font:600 12px Outfit,sans-serif;white-space:nowrap;animation:kmTxtIn .6s ease}
 .kc-geo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1.5px dashed #C49A3C;background:transparent;color:#C49A3C;font:600 14px Outfit,sans-serif;cursor:pointer}
 .kc-geo.ok{border-style:solid;background:rgba(79,168,58,.12);border-color:#4FA83A;color:#4FA83A}
 </style>
@@ -11275,14 +11291,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v86 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v87 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=86')
+      navigator.serviceWorker.register('/sw.js?v=87')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v86 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v87 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12595,6 +12611,8 @@ async function kmLiveAttach(cmds, box){
       '<div class="km-live-tag"><i></i>EN DIRECT</div>'+
       '<button class="km-live-full" data-kmfull="'+i+'" aria-label="Agrandir la carte">⤢</button>'+
       '<div class="km-live-arr"><b>🛵 Votre livreur est arrivé !</b>Préparez votre code de remise.</div>'+
+      '<div class="km-live-tip" id="km-live-tip-'+i+'" hidden>👆 Touchez 🛵 pour voir votre livreur</div>'+
+      '<div class="km-live-fic" id="km-live-fic-'+i+'"></div>'+
       '<div class="km-live-prog"><b id="km-live-prog-'+i+'"></b></div>'+
       '<div class="km-live-bar"><div class="km-live-eta" id="km-live-eta-'+i+'">…</div><div class="km-live-txt" id="km-live-txt-'+i+'">Recherche de la position du livreur…</div></div>';
     box.appendChild(w);
@@ -12609,6 +12627,27 @@ document.addEventListener('click',function(e){
   document.documentElement.style.overflow=on?'hidden':'';
   if(w._kmMap) setTimeout(function(){ w._kmMap.invalidateSize(); if(w._kmFit) w._kmFit(); },250);
 });
+function kmLiveFiche(i){
+  var w=document.getElementById('km-live-'+i), f=document.getElementById('km-live-fic-'+i); if(!w||!f) return;
+  if(f.classList.contains('on')){ f.classList.remove('on'); return; }
+  var d=w._kmD||{}, nom=String(d.livreur_nom||'Votre livreur');
+  var num=String(d.livreur_wa||d.livreur_tel||'').replace(/\D/g,''); if(num.length===8) num='227'+num;
+  var tel=String(d.livreur_tel||d.livreur_wa||'').replace(/[^\d+]/g,''); if(/^\d{8}$/.test(tel)) tel='+227'+tel;
+  var msg='Bonjour '+nom.split(' ')[0]+', je suis le client de la commande Kassan\'Mou '+(w._kmRef||'')+'. ';
+  var ini=nom.trim().charAt(0).toUpperCase()||'K';
+  var ph=d.livreur_photo?'<img class="kf-ph" src="'+kmE(d.livreur_photo)+'" alt="" onerror="this.outerHTML=\'<div class=kf-ph>'+kmE(ini)+'</div>\'">':'<div class="kf-ph">'+kmE(ini)+'</div>';
+  var info=[kmE(d.livreur_vehicule||'Moto'), (d.livreur_courses||0)+' livraison'+((d.livreur_courses||0)>1?'s':'')];
+  if(d.livreur_note) info.push('★ '+Number(d.livreur_note).toFixed(1));
+  f.innerHTML='<button class="kf-x" data-kmfic="'+i+'" aria-label="Fermer">✕</button>'+
+    '<div class="kf-fh">'+ph+'<div><div class="kf-nm">'+kmE(nom)+'</div><div class="kf-sb">'+info.join(' · ')+'</div><span class="kf-vf">✓ Livreur vérifié Kassan\'Mou</span></div></div>'+
+    '<div class="kf-bt">'+
+      (num?'<a class="wa" href="https://wa.me/'+num+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>':'')+
+      (num?'<a href="https://wa.me/'+num+'" target="_blank" rel="noopener"><span>📹</span>Appel WhatsApp</a>':'')+
+      (tel?'<a href="tel:'+tel+'"><span>📞</span>Appeler</a>':'')+
+    '</div>';
+  f.classList.add('on');
+}
+document.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('[data-kmfic]'):null; if(!b) return; var f=document.getElementById('km-live-fic-'+b.getAttribute('data-kmfic')); if(f) f.classList.remove('on'); });
 function kmLiveSay(i,html){ var tx=document.getElementById('km-live-txt-'+i); if(!tx||tx.innerHTML===html) return; tx.innerHTML=html; tx.classList.remove('anim'); void tx.offsetWidth; tx.classList.add('anim'); }
 async function kmLiveRun(ref, i){
   var L; try{ L=await kmLeaflet(); }catch(e){ kmLiveSay(i,'Carte indisponible (connexion).'); return; }
@@ -12627,12 +12666,14 @@ async function kmLiveRun(ref, i){
     try{
       var r=await kmDB.rpc('km_position_livreur',{p_ref:ref}); var d=r.data; if(!d) return;
       var eta=document.getElementById('km-live-eta-'+i), pr=document.getElementById('km-live-prog-'+i);
-      var nom=kmE(d.livreur_nom||'Votre livreur');
+      var nom=kmE(d.livreur_nom||'Votre livreur'); w._kmD=d; w._kmRef=ref;
       if(d.client_lat&&!home){ home=L.marker([d.client_lat,d.client_lng],{icon:kmPinIcon(L,'🏠',true)}).addTo(m); }
       if(d.statut==='livree'||d.statut==='livrée'){ if(eta) eta.textContent='✅'; if(pr) pr.style.width='100%'; w.classList.remove('arrived'); kmLiveSay(i,'Commande livrée. Merci pour votre confiance !'); kmLiveStop(); return; }
       if(d.lat&&d.lng){
         var p=[d.lat,d.lng];
-        if(!mk){ mk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-pin moto">🛵</div>',iconSize:[38,38],iconAnchor:[19,19]}),zIndexOffset:1000}).addTo(m); }
+        if(!mk){ mk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-pin moto">🛵</div>',iconSize:[38,38],iconAnchor:[19,19]}),zIndexOffset:1000}).addTo(m);
+          if(mk.on) mk.on('click',function(){ kmLiveFiche(i); });
+          var tip=document.getElementById('km-live-tip-'+i); if(tip){ tip.hidden=false; setTimeout(function(){ tip.hidden=true; },7000); } }
         glide(p);
         if(!trail) trail=L.polyline([p],{color:'#E8C060',weight:4,opacity:.8,dashArray:'6 8'}).addTo(m); else trail.addLatLng(p);
         var ago=d.pos_at?Math.round((Date.now()-Date.parse(d.pos_at))/1000):0, agoT=ago<60?('il y a '+ago+' s'):('il y a '+Math.round(ago/60)+' min');
