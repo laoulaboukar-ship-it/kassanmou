@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v84-kassanmou-2026">
+<meta name="km-version" content="v85-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -6819,6 +6819,8 @@ async function dashVendeurs(){
     /* v44h FIX : vendeurs n'a pas created_at mais date_inscription */
     var rv=await kmDB.from('vendeurs').select('*');
     var rp=await kmDB.from('produits').select('vendeur_id,statut');
+    var rl=await kmDB.from('livreurs').select('id,nom,statut').order('nom');
+    var livs=(rl&&rl.data)||[];
     if(rv.error) throw rv.error;
     var vends=rv.data||[], prods=rp.data||[];
 
@@ -6862,11 +6864,24 @@ async function dashVendeurs(){
            +(v.telephone?'<a href="https://wa.me/'+v.telephone.replace(/[^0-9]/g,'')+'" target="_blank" style="padding:8px 14px;background:#1a3a1a;color:#25D366;border:1px solid #25D366;border-radius:8px;text-decoration:none;font-size:13px">WhatsApp</a>':'')
            +(v.telephone&&v.email?'<button class="km-lienwa-btn" data-email="'+kmEsc(v.email)+'" data-tel="'+kmEsc(v.telephone)+'" data-nom="'+kmEsc(v.nom||'')+'" data-zone="lz-'+v.id+'" style="padding:8px 12px;background:#1a3a1a;color:#25D366;border:1px solid #25D366;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif;font-size:13px">🔑 Lien</button>':'')
            +'</div>'
+           +'<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #2a3a2a">'
+           +'<span style="font-size:12px;color:#C49A3C;white-space:nowrap">🛵 Livreur attitré</span>'
+           +'<select class="km-attitre" data-vid="'+v.id+'" style="flex:1;min-width:0;padding:7px;background:#0F1F0A;color:#fff;border:1px solid #2a3a2a;border-radius:8px;font-family:Outfit,sans-serif;font-size:13px">'
+           +'<option value="">Automatique (livreur disponible)</option>'
+           +livs.map(function(l){return '<option value="'+l.id+'"'+(v.livreur_attitre_id===l.id?' selected':'')+'>'+kmEsc(l.nom||'—')+(l.statut==='suspendu'?' (suspendu)':'')+'</option>';}).join('')
+           +'</select></div>'
            +'<div id="lz-'+v.id+'"></div>'
            +'</div>';
     });
     html+='</div>';
     body.innerHTML=html;
+    body.addEventListener('change',async function(e){
+      var sel=e.target.closest('.km-attitre'); if(!sel) return;
+      var lid=sel.value||null;
+      var r=await kmDB.rpc('km_admin_livreur_attitre',{p_vendeur:sel.dataset.vid,p_livreur:lid});
+      if(r.error){ toast('Erreur : '+r.error.message,true); return; }
+      toast(lid?'✅ Ses prochaines commandes iront à '+sel.options[sel.selectedIndex].text:'✅ Attribution automatique rétablie');
+    });
     body.addEventListener('click',function(e){
       var btn=e.target.closest('.km-detail-btn');
       if(btn) dashVendeurDetail(btn.dataset.vid);
@@ -11237,14 +11252,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v84 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v85 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=84')
+      navigator.serviceWorker.register('/sw.js?v=85')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v84 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v85 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12599,7 +12614,13 @@ function klLogin(msg){
 async function klDoLogin(){
   var tel=(document.getElementById('kl-tel')||{}).value||'', code=(document.getElementById('kl-code')||{}).value||'';
   var r=await kmDB.rpc('km_livreur_login',{p_tel:tel,p_code:code});
-  if(r.error||!r.data||!r.data.ok){ klLogin('Numéro ou code incorrect.'); return; }
+  if(r.error||!r.data){ klLogin('Connexion impossible. Vérifiez internet et réessayez.'); return; }
+  if(!r.data.ok){
+    if(r.data.bloque){ klLogin('Trop d\'essais. Ce numéro est bloqué '+r.data.minutes+' min. Si vous avez oublié votre code, demandez-en un nouveau à Kassan\'Mou.'); return; }
+    var rest=(typeof r.data.restants==='number')?r.data.restants:null;
+    klLogin('Numéro ou code incorrect.'+(rest!==null?(rest>0?' Encore '+rest+' essai'+(rest>1?'s':'')+' avant blocage.':' Numéro bloqué 15 min.'):'')+' Seuls les livreurs enregistrés par Kassan\'Mou peuvent se connecter.');
+    return;
+  }
   try{ localStorage.setItem('km_livreur',JSON.stringify({tel:tel,code:code,nom:r.data.nom})); }catch(e){}
   klList();
 }
@@ -12632,19 +12653,50 @@ async function klList(){
   clearTimeout(KL.timer); KL.timer=setTimeout(function(){ if(document.getElementById('km-liv').classList.contains('on')) klList(); },30000);
 }
 function klGpsStatus(t,on){ var g=document.getElementById('kl-gps'), x=document.getElementById('kl-gps-t'); if(g) g.classList.toggle('off',!on); if(x) x.textContent=t; }
+/* v85 : GPS en arrière-plan dans l'application (service de localisation Android) */
+function klBG(){ try{ var C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('BackgroundGeolocation')) return C.registerPlugin('BackgroundGeolocation'); }catch(e){} return null; }
+function klSendPos(lat,lng){
+  var c=klCred(); if(!c) return;
+  var now=Date.now(); if(now-KL.sentAt<15000) return; KL.sentAt=now;
+  var ok=function(){ klGpsStatus('Position partagée en direct · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true); };
+  var body={p_tel:c.tel,p_code:c.code,p_lat:lat,p_lng:lng};
+  var H=null; try{ H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp; }catch(e){}
+  if(H&&KL.bg){
+    /* requête native : continue même quand l'application est en arrière-plan */
+    H.request({method:'POST',url:KM_SUPABASE_URL+'/rest/v1/rpc/km_livreur_position',
+      headers:{'apikey':KM_SUPABASE_KEY,'Authorization':'Bearer '+KM_SUPABASE_KEY,'Content-Type':'application/json'},data:body})
+     .then(function(r){ if(r&&r.status<400) ok(); else kmDB.rpc('km_livreur_position',body).then(ok); })
+     .catch(function(){ kmDB.rpc('km_livreur_position',body).then(ok); });
+  } else kmDB.rpc('km_livreur_position',body).then(ok);
+}
 function klGpsStart(){
   if(KL.watch!==null) return;
+  var BG=klBG();
+  if(BG){
+    KL.watch='bg'; KL.bg=BG;
+    BG.addWatcher({backgroundTitle:'Kassan\'Mou · course en cours',backgroundMessage:'Votre position est partagée avec le client jusqu\'à la livraison.',requestPermissions:true,stale:false,distanceFilter:10},
+      function(loc,err){
+        if(err){ if(err.code==='NOT_AUTHORIZED') klGpsStatus('Autorisez la localisation « Toujours » ou « Pendant l\'utilisation »',false); return; }
+        if(!loc) return; KL.lat=loc.latitude; KL.lng=loc.longitude; klSendPos(KL.lat,KL.lng);
+      }).then(function(id){ KL.bgId=id; klGpsStatus('Position partagée en direct · même écran éteint',true); })
+      .catch(function(){ KL.watch=null; KL.bg=null; klGpsWeb(); });
+    return;
+  }
+  klGpsWeb();
+}
+function klGpsWeb(){
   if(!navigator.geolocation){ klGpsStatus('GPS indisponible sur ce téléphone',false); return; }
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){KL.wake=w;}).catch(function(){}); }catch(e){}
   KL.watch=navigator.geolocation.watchPosition(function(p){
-    KL.lat=p.coords.latitude; KL.lng=p.coords.longitude;
-    var now=Date.now(); if(now-KL.sentAt<15000) return; KL.sentAt=now;
-    var c=klCred(); if(!c) return;
-    kmDB.rpc('km_livreur_position',{p_tel:c.tel,p_code:c.code,p_lat:KL.lat,p_lng:KL.lng}).then(function(){ klGpsStatus('Position partagée en direct · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true); });
+    KL.lat=p.coords.latitude; KL.lng=p.coords.longitude; klSendPos(KL.lat,KL.lng);
   },function(err){ klGpsStatus(err&&err.code===1?'Autorisez la localisation pour partager votre position':'Recherche du signal GPS…',false); },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-  klGpsStatus('Activation du GPS…',true);
+  klGpsStatus('Activation du GPS… (gardez l\'écran allumé)',true);
 }
-function klGpsStop(){ if(KL.watch!==null){ navigator.geolocation.clearWatch(KL.watch); KL.watch=null; } try{ if(KL.wake){ KL.wake.release(); KL.wake=null; } }catch(e){} }
+function klGpsStop(){
+  if(KL.watch==='bg'){ try{ if(KL.bg&&KL.bgId) KL.bg.removeWatcher({id:KL.bgId}); }catch(e){} KL.bg=null; KL.bgId=null; KL.watch=null; }
+  else if(KL.watch!==null){ navigator.geolocation.clearWatch(KL.watch); KL.watch=null; }
+  try{ if(KL.wake){ KL.wake.release(); KL.wake=null; } }catch(e){}
+}
 document.addEventListener('click', async function(e){
   var b=e.target.closest?e.target.closest('[data-kl]'):null; if(!b) return;
   var k=b.getAttribute('data-kl'), c=klCred();
@@ -12682,6 +12734,7 @@ async function kmChangerLivreur(cmd){
 async function kmCodeLivreur(id, nom, wa){
   if(!confirm('Générer un nouveau code d\'accès pour '+nom+' ? L\'ancien code ne marchera plus.')) return;
   var r=await kmDB.rpc('km_admin_code_livreur',{p_id:id});
+  try{ await kmDB.rpc('km_admin_debloquer_livreur',{p_livreur:id}); }catch(e){}
   if(r.error||!r.data){ toast('Erreur : '+((r.error&&r.error.message)||'code non généré'),true); return; }
   var to=String(wa||'').replace(/\D/g,''); if(to.length===8) to='227'+to;
   var msg='Bonjour '+nom+' 👋\n\nVotre code d\'accès livreur Kassan\'Mou : '+r.data+'\n\nOuvrez l\'application Kassan\'Mou → Livraison → « Espace livreur », puis entrez votre numéro et ce code.\nGardez-le pour vous.';
