@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v85b-kassanmou-2026">
+<meta name="km-version" content="v86-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2692,6 +2692,29 @@ html.km-app .lhow-text strong{color:#F4F1EA}
 .km-live-txt{font-size:13px;color:#A29E94;line-height:1.4;flex:1}
 .km-pin{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#C49A3C;border:3px solid #0A0A08;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .km-pin.home{background:#F4F1EA}
+/* v86 — carte plein écran, texte animé, arrivée */
+.km-live{position:relative}
+.km-live-full{position:absolute;top:10px;right:10px;z-index:500;width:40px;height:40px;border-radius:12px;border:1px solid rgba(196,154,60,.6);background:rgba(10,10,8,.85);color:#E8C060;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.km-live-tag{position:absolute;top:12px;left:12px;z-index:500;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(10,10,8,.85);color:#F4F1EA;font:700 11px Outfit,sans-serif;letter-spacing:.12em}
+.km-live-tag i{width:8px;height:8px;border-radius:50%;background:#E5484D;animation:kmBlink 1.2s infinite}
+@keyframes kmBlink{50%{opacity:.25}}
+.km-live-prog{height:4px;background:rgba(255,255,255,.08)}
+.km-live-prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,#C49A3C,#E8C060);transition:width 1.2s ease}
+.km-live-txt.anim{animation:kmTxtIn .6s ease}
+@keyframes kmTxtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.km-live.full{position:fixed;inset:0;z-index:99999;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;background:#0A0A08}
+.km-live.full .km-live-map{flex:1;height:auto}
+.km-live.full .km-live-bar{padding:18px 18px calc(18px + var(--sab,0px))}
+.km-live.full .km-live-eta{font-size:34px}
+.km-live.full .km-live-txt{font-size:16px;color:#F4F1EA}
+.km-live.full .km-live-full{top:calc(12px + var(--sat,0px))}
+.km-live.full .km-live-tag{top:calc(14px + var(--sat,0px))}
+.km-live-arr{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:600;padding:18px 22px;border-radius:20px;background:rgba(10,10,8,.92);border:1px solid #C49A3C;color:#F4F1EA;text-align:center;font-family:Outfit,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:kmArr 1.6s ease-in-out infinite}
+.km-live-arr b{display:block;font:700 22px 'Cormorant Garamond',Georgia,serif;color:#E8C060;margin-bottom:4px}
+.km-live.arrived .km-live-arr{display:block}
+@keyframes kmArr{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+.km-pin.moto{animation:kmBob 1.4s ease-in-out infinite}
+@keyframes kmBob{50%{transform:translateY(-3px)}}
 .kc-geo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1.5px dashed #C49A3C;background:transparent;color:#C49A3C;font:600 14px Outfit,sans-serif;cursor:pointer}
 .kc-geo.ok{border-style:solid;background:rgba(79,168,58,.12);border-color:#4FA83A;color:#4FA83A}
 </style>
@@ -11252,14 +11275,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v85b — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v86 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=85b')
+      navigator.serviceWorker.register('/sw.js?v=86')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v85b enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v86 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12543,47 +12566,104 @@ function kmEtaMin(km){ return Math.max(2, Math.round(km*1.3/22*60)); } /* route 
 function kmPinIcon(L,emo,home){ return L.divIcon({className:'',html:'<div class="km-pin'+(home?' home':'')+'">'+emo+'</div>',iconSize:[38,38],iconAnchor:[19,19]}); }
 function kmTiles(L,m){ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m); }
 
-/* ---------- Carte de suivi pour l'acheteur ---------- */
-var _kmLiveTimers=[];
+/* ---------- Carte de suivi pour l'acheteur (v86 : plein écran, texte animé, klaxon) ---------- */
+var _kmLiveTimers=[], _kmAudio=null;
+function kmAudioUnlock(){ try{ if(!_kmAudio){ var A=window.AudioContext||window.webkitAudioContext; if(A) _kmAudio=new A(); } if(_kmAudio&&_kmAudio.state==='suspended') _kmAudio.resume(); }catch(e){} }
+document.addEventListener('pointerdown',kmAudioUnlock,{passive:true});
+function kmKlaxon(){
+  /* deux petits coups de klaxon doux (« tut-tut »), générés sans fichier audio */
+  try{
+    kmAudioUnlock(); var C=_kmAudio; if(!C) return;
+    var t0=C.currentTime+0.05;
+    [0,0.32].forEach(function(dt){
+      var g=C.createGain(), f=C.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1700;
+      g.gain.setValueAtTime(0.0001,t0+dt); g.gain.exponentialRampToValueAtTime(0.22,t0+dt+0.03);
+      g.gain.setValueAtTime(0.22,t0+dt+0.17); g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+0.24);
+      [415,523].forEach(function(fr){ var o=C.createOscillator(); o.type='sawtooth'; o.frequency.value=fr; o.connect(f); o.start(t0+dt); o.stop(t0+dt+0.26); });
+      f.connect(g); g.connect(C.destination);
+    });
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([180,120,180]); }catch(e){}
+}
 function kmLiveStop(){ _kmLiveTimers.forEach(clearInterval); _kmLiveTimers=[]; }
 async function kmLiveAttach(cmds, box){
   kmLiveStop();
   (cmds||[]).forEach(function(cmd, i){
     if(cmd.statut!=='en_livraison'||!cmd.reference) return;
-    var w=document.createElement('div'); w.className='km-live';
-    w.innerHTML='<div class="km-live-map" id="km-live-map-'+i+'"></div><div class="km-live-bar"><div class="km-live-eta" id="km-live-eta-'+i+'">…</div><div class="km-live-txt" id="km-live-txt-'+i+'">Recherche de la position du livreur…</div></div>';
+    var w=document.createElement('div'); w.className='km-live'; w.id='km-live-'+i;
+    w.innerHTML='<div class="km-live-map" id="km-live-map-'+i+'"></div>'+
+      '<div class="km-live-tag"><i></i>EN DIRECT</div>'+
+      '<button class="km-live-full" data-kmfull="'+i+'" aria-label="Agrandir la carte">⤢</button>'+
+      '<div class="km-live-arr"><b>🛵 Votre livreur est arrivé !</b>Préparez votre code de remise.</div>'+
+      '<div class="km-live-prog"><b id="km-live-prog-'+i+'"></b></div>'+
+      '<div class="km-live-bar"><div class="km-live-eta" id="km-live-eta-'+i+'">…</div><div class="km-live-txt" id="km-live-txt-'+i+'">Recherche de la position du livreur…</div></div>';
     box.appendChild(w);
     kmLiveRun(cmd.reference, i);
   });
 }
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-kmfull]'):null; if(!b) return;
+  var w=document.getElementById('km-live-'+b.getAttribute('data-kmfull')); if(!w) return;
+  var on=!w.classList.contains('full'); w.classList.toggle('full',on); b.textContent=on?'✕':'⤢';
+  b.setAttribute('aria-label',on?'Réduire la carte':'Agrandir la carte');
+  document.documentElement.style.overflow=on?'hidden':'';
+  if(w._kmMap) setTimeout(function(){ w._kmMap.invalidateSize(); if(w._kmFit) w._kmFit(); },250);
+});
+function kmLiveSay(i,html){ var tx=document.getElementById('km-live-txt-'+i); if(!tx||tx.innerHTML===html) return; tx.innerHTML=html; tx.classList.remove('anim'); void tx.offsetWidth; tx.classList.add('anim'); }
 async function kmLiveRun(ref, i){
-  var L; try{ L=await kmLeaflet(); }catch(e){ var t=document.getElementById('km-live-txt-'+i); if(t) t.textContent='Carte indisponible (connexion).'; return; }
-  var el=document.getElementById('km-live-map-'+i); if(!el) return;
-  var m=L.map(el,{zoomControl:false,attributionControl:true}).setView([13.5116,2.1254],13); kmTiles(L,m);
-  var mk=null, home=null, first=true;
+  var L; try{ L=await kmLeaflet(); }catch(e){ kmLiveSay(i,'Carte indisponible (connexion).'); return; }
+  var el=document.getElementById('km-live-map-'+i), w=document.getElementById('km-live-'+i); if(!el) return;
+  var m=L.map(el,{zoomControl:false,attributionControl:true}).setView([13.5116,2.1254],13); kmTiles(L,m); w._kmMap=m;
+  var mk=null, home=null, trail=null, first=true, startKm=null, cur=null, arrived=false, msgN=0;
+  var arrKey='km_arrive_'+ref;
+  try{ arrived=sessionStorage.getItem(arrKey)==='1'; if(arrived) w.classList.add('arrived'); }catch(e){}
+  function glide(to){ /* déplacement fluide de la moto entre deux positions */
+    if(!cur){ cur=to; mk.setLatLng(to); return; }
+    var from=cur.slice(), t0=performance.now(), D=1800;
+    (function step(t){ var k=Math.min(1,(t-t0)/D); k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      cur=[from[0]+(to[0]-from[0])*k, from[1]+(to[1]-from[1])*k]; mk.setLatLng(cur); if(k<1) requestAnimationFrame(step); })(t0);
+  }
   async function tick(){
     try{
       var r=await kmDB.rpc('km_position_livreur',{p_ref:ref}); var d=r.data; if(!d) return;
-      var eta=document.getElementById('km-live-eta-'+i), tx=document.getElementById('km-live-txt-'+i);
+      var eta=document.getElementById('km-live-eta-'+i), pr=document.getElementById('km-live-prog-'+i);
+      var nom=kmE(d.livreur_nom||'Votre livreur');
       if(d.client_lat&&!home){ home=L.marker([d.client_lat,d.client_lng],{icon:kmPinIcon(L,'🏠',true)}).addTo(m); }
-      if(d.statut==='livree'||d.statut==='livrée'){ if(eta) eta.textContent='✅'; if(tx) tx.textContent='Commande livrée. Merci pour votre confiance !'; kmLiveStop(); return; }
+      if(d.statut==='livree'||d.statut==='livrée'){ if(eta) eta.textContent='✅'; if(pr) pr.style.width='100%'; w.classList.remove('arrived'); kmLiveSay(i,'Commande livrée. Merci pour votre confiance !'); kmLiveStop(); return; }
       if(d.lat&&d.lng){
-        if(!mk) mk=L.marker([d.lat,d.lng],{icon:kmPinIcon(L,'🛵')}).addTo(m); else mk.setLatLng([d.lat,d.lng]);
+        var p=[d.lat,d.lng];
+        if(!mk){ mk=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="km-pin moto">🛵</div>',iconSize:[38,38],iconAnchor:[19,19]}),zIndexOffset:1000}).addTo(m); }
+        glide(p);
+        if(!trail) trail=L.polyline([p],{color:'#E8C060',weight:4,opacity:.8,dashArray:'6 8'}).addTo(m); else trail.addLatLng(p);
         var ago=d.pos_at?Math.round((Date.now()-Date.parse(d.pos_at))/1000):0, agoT=ago<60?('il y a '+ago+' s'):('il y a '+Math.round(ago/60)+' min');
         if(d.client_lat){
-          var km=kmDistKm(d.lat,d.lng,d.client_lat,d.client_lng);
-          if(eta) eta.textContent=km<0.15?'Arrivé':('≈ '+kmEtaMin(km)+' min');
-          if(tx) tx.textContent=(d.livreur_nom||'Votre livreur')+' est à '+(km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km')+' · position '+agoT;
-          if(first){ m.fitBounds(L.latLngBounds([[d.lat,d.lng],[d.client_lat,d.client_lng]]).pad(0.35)); first=false; }
+          var km=kmDistKm(d.lat,d.lng,d.client_lat,d.client_lng); if(startKm===null||km>startKm) startKm=Math.max(km,0.2);
+          if(pr) pr.style.width=Math.max(4,Math.min(100,Math.round((1-km/startKm)*100)))+'%';
+          var dist=km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km';
+          if(km<0.12){
+            if(eta) eta.textContent='Arrivé';
+            kmLiveSay(i,'<b style="color:#E8C060">'+nom+' est devant chez vous.</b> Donnez-lui votre code de remise.');
+            if(!arrived){ arrived=true; w.classList.add('arrived'); kmKlaxon(); try{ sessionStorage.setItem(arrKey,'1'); }catch(e){} setTimeout(function(){ w.classList.remove('arrived'); },9000); }
+          } else {
+            var mins=kmEtaMin(km), h=new Date(Date.now()+mins*60000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+            if(eta) eta.textContent='≈ '+mins+' min';
+            var msgs=[nom+' est à <b style="color:#F4F1EA">'+dist+'</b> de vous',
+                      'Arrivée prévue vers <b style="color:#F4F1EA">'+h+'</b>',
+                      km<0.6?'Il arrive, tenez-vous prêt 🙂':'Position mise à jour '+agoT];
+            kmLiveSay(i,msgs[(msgN++)%msgs.length]);
+          }
+          w._kmFit=function(){ m.fitBounds(L.latLngBounds([cur||p,[d.client_lat,d.client_lng]]).pad(0.35)); };
+          if(first){ w._kmFit(); first=false; }
+          else if(!m.getBounds().pad(-0.1).contains(p)) m.panTo(p,{animate:true});
         } else {
           if(eta) eta.textContent='En route';
-          if(tx) tx.textContent=(d.livreur_nom||'Votre livreur')+' est en route · position '+agoT;
-          if(first){ m.setView([d.lat,d.lng],15); first=false; }
+          kmLiveSay(i,nom+' est en route · position '+agoT);
+          w._kmFit=function(){ m.setView(cur||p,15); }; if(first){ w._kmFit(); first=false; }
         }
-      } else if(tx){ tx.textContent=(d.livreur_nom||'Votre livreur')+' va bientôt partager sa position.'; if(eta) eta.textContent='🛵'; }
+      } else { kmLiveSay(i,nom+' va bientôt partager sa position.'); if(eta) eta.textContent='🛵'; }
     }catch(e){}
   }
-  tick(); _kmLiveTimers.push(setInterval(tick,15000));
+  tick(); _kmLiveTimers.push(setInterval(tick,8000));
   setTimeout(function(){ m.invalidateSize(); },300);
 }
 
