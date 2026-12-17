@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v80b-kassanmou-2026">
+<meta name="km-version" content="v81-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -2523,8 +2523,89 @@ html.km-app #km-apphome{min-height:100vh;padding:calc(var(--NH) + 18px) 16px cal
 .kc-empty{text-align:center;padding:30px 10px;color:#6b6a63}
 html.km-app #km-cart-fab{bottom:calc(var(--bnav,0px) + 14px)}
 </style>
+<style>/* v81 — animation de lancement avec la mascotte */
+#km-splash{position:fixed;inset:0;z-index:6000;background:#0A0A08;display:none;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .45s ease;font-family:Outfit,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.km-app #km-splash.on{display:flex}
+#km-splash.out{opacity:0;pointer-events:none}
+.kms-stage{width:min(78vw,340px);position:relative}
+.kms-svg{width:100%;height:auto;display:block;animation:kmsIn 1s cubic-bezier(.2,.9,.25,1.15) both}
+.kms-svg .km-wheel{transform-box:fill-box;transform-origin:center;animation:kmsSpin .35s linear 3}
+.kms-svg #km-speed{animation:kmsSpeed .9s ease-out both}
+.kms-svg #km-leaves{transform-box:fill-box;transform-origin:50% 100%;animation:kmsLeaf .7s ease-in-out .9s 2 alternate}
+.kms-svg #km-wave{transform-box:fill-box;transform-origin:85% 90%;animation:kmsWave .32s ease-in-out 1s 4 alternate}
+.kms-road{height:3px;margin:-6px auto 0;width:86%;background:linear-gradient(90deg,transparent,#C49A3C,transparent);opacity:.6;animation:kmsRoad 1s ease-out both}
+.kms-logo{margin-top:22px;font:700 34px 'Cormorant Garamond',Georgia,serif;letter-spacing:.06em;color:#C49A3C;opacity:0;animation:kmsUp .6s ease-out 1.05s forwards}
+.kms-logo span{color:#FAFAF7}
+.kms-tag{margin-top:6px;font-size:12px;letter-spacing:.32em;color:rgba(250,250,247,.55);opacity:0;animation:kmsUp .6s ease-out 1.25s forwards}
+.kms-hello{position:absolute;right:-4%;top:-6%;background:#FAFAF7;color:#1a1a17;font-weight:700;font-size:15px;padding:9px 14px;border-radius:16px 16px 16px 4px;
+  opacity:0;transform:scale(.6);transform-origin:0 100%;animation:kmsPop .45s cubic-bezier(.3,1.6,.5,1) 1.45s forwards;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.kms-skip{position:absolute;bottom:calc(28px + var(--sab,0px));font-size:12px;color:rgba(250,250,247,.35)}
+@keyframes kmsIn{0%{transform:translateX(-120%)}75%{transform:translateX(4%)}100%{transform:translateX(0)}}
+@keyframes kmsSpin{to{transform:rotate(360deg)}}
+@keyframes kmsSpeed{0%{opacity:1}100%{opacity:0}}
+@keyframes kmsLeaf{to{transform:rotate(-7deg) scale(1.06)}}
+@keyframes kmsWave{to{transform:rotate(-22deg)}}
+@keyframes kmsRoad{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:.6}}
+@keyframes kmsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes kmsPop{to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.kms-svg,.kms-svg *,.kms-logo,.kms-tag,.kms-hello,.kms-road{animation:none!important;opacity:1!important;transform:none!important}}
+</style>
 </head>
 <body>
+<div id="km-splash" role="presentation" aria-hidden="true"><div class="kms-stage"><svg class="kms-svg" viewBox="0 0 320 240" aria-hidden="true">
+  <ellipse cx="160" cy="214" rx="118" ry="8" fill="#000" opacity=".18"/>
+  <g id="km-speed" stroke="#C49A3C" stroke-width="5" stroke-linecap="round">
+    <path d="M14 150 H44"/><path d="M4 168 H38"/><path d="M20 186 H48"/>
+  </g>
+  <g id="km-moto">
+    <g class="km-wheel"><circle cx="86" cy="190" r="24" fill="#1d1d1a" stroke="#4a4a44" stroke-width="3"/><circle cx="86" cy="190" r="11" fill="#9a9a94"/><path d="M86 179 V201 M75 190 H97" stroke="#1d1d1a" stroke-width="3"/></g>
+    <g class="km-wheel km-wheel2"><circle cx="234" cy="190" r="24" fill="#1d1d1a" stroke="#4a4a44" stroke-width="3"/><circle cx="234" cy="190" r="11" fill="#9a9a94"/><path d="M234 179 V201 M223 190 H245" stroke="#1d1d1a" stroke-width="3"/></g>
+    <path d="M68 178 Q68 146 102 144 L152 144 Q158 164 176 166 L196 166 L206 116 L226 116 L250 168 Q253 181 240 182 L110 182 Q102 166 86 166 Q74 166 68 178Z" fill="#C8642E"/>
+    <path d="M206 116 L226 116 L238 142 L212 142Z" fill="#E07A3E"/>
+    <rect x="98" y="134" width="62" height="13" rx="6.5" fill="#2b2b27"/>
+    <path d="M152 166 H198" stroke="#A9501F" stroke-width="4" stroke-linecap="round"/>
+    <path d="M212 116 L214 92" stroke="#3a3a36" stroke-width="7" stroke-linecap="round"/>
+    <path d="M204 92 H226" stroke="#3a3a36" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="244" cy="138" r="7" fill="#FFE08A"/>
+    <rect x="70" y="96" width="56" height="44" rx="7" fill="#C49A3C"/>
+    <path d="M70 116 H126 M98 96 V140" stroke="#8C6D22" stroke-width="3"/>
+    <text x="98" y="134" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#5A4512" text-anchor="middle">KM</text>
+  </g>
+  <g id="km-rider">
+    <g id="km-leaves">
+      <path d="M156 52 C140 26 116 26 112 38 C126 44 142 50 156 58Z" fill="#3E8E2A"/>
+      <path d="M156 52 C170 22 196 22 200 34 C186 42 170 50 156 58Z" fill="#4FA83A"/>
+      <path d="M156 58 V66" stroke="#2F7A24" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <rect x="130" y="62" width="52" height="84" rx="26" fill="#2F7A24"/>
+    <path d="M130 118 Q156 130 182 118 L182 130 Q156 142 130 130Z" fill="#C49A3C"/>
+    <circle cx="146" cy="90" r="8" fill="#fff"/><circle cx="167" cy="90" r="8" fill="#fff"/>
+    <circle cx="148" cy="91" r="4" fill="#1a1a17"/><circle cx="169" cy="91" r="4" fill="#1a1a17"/>
+    <circle cx="149.5" cy="89.5" r="1.3" fill="#fff"/><circle cx="170.5" cy="89.5" r="1.3" fill="#fff"/>
+    <circle cx="140" cy="103" r="4" fill="#E8836B" opacity=".55"/><circle cx="174" cy="103" r="4" fill="#E8836B" opacity=".55"/>
+    <path d="M147 104 Q157 113 167 104" stroke="#1a1a17" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M178 112 Q198 104 210 94" stroke="#2F7A24" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g id="km-wave"><path d="M134 108 Q118 96 112 78" stroke="#2F7A24" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="112" cy="76" r="6" fill="#2F7A24"/></g>
+  </g>
+</svg><div class="kms-road"></div><div class="kms-hello" id="kms-hello" style="display:none"></div></div><div class="kms-logo">KASSAN<span>'MOU</span></div><div class="kms-tag">NIGER → MONDE</div><div class="kms-skip">Touchez pour passer</div></div>
+<script>/* v81 — lancement : une fois par ouverture de l'application */
+(function(){
+  if(!document.documentElement.classList.contains("km-app")) return;
+  var done=false; try{ done=sessionStorage.getItem("km_splash")==="1"; }catch(e){}
+  if(done) return;
+  var sp=document.getElementById("km-splash"); if(!sp) return;
+  try{ sessionStorage.setItem("km_splash","1"); }catch(e){}
+  var nom=""; try{ nom=window.KM_USER_NAME||localStorage.getItem("km_acheteur_nom")||""; }catch(e){}
+  var pre=String(nom).trim().split(/\s+/)[0]||"";
+  var h=new Date().getHours(), salut=(h>=18||h<4)?"Bonsoir":"Bonjour";
+  var hb=document.getElementById("kms-hello"); if(hb){ hb.textContent=salut+(pre?" "+pre:"")+" 👋"; hb.style.display="block"; }
+  sp.classList.add("on");
+  var fin=function(){ if(sp.classList.contains("out")) return; sp.classList.add("out"); setTimeout(function(){ sp.classList.remove("on"); sp.remove(); }, 480); };
+  sp.addEventListener("click", fin);
+  setTimeout(fin, 2900);
+})();
+</script>
 
 <!-- NAV DESKTOP -->
 <nav id="nav">
@@ -11009,14 +11090,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v80b — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v81 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=80b')
+      navigator.serviceWorker.register('/sw.js?v=81')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v80b enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v81 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {

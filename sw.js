@@ -1,10 +1,10 @@
-/* Kassan'Mou SW v80b — www.kassanmou.com
+/* Kassan'Mou SW v81 — www.kassanmou.com
    ✅ Push Notifications
    ✅ Cache hors-ligne produits
    ✅ Stratégie Network-first avec fallback
 */
 
-var VERSION   = 'v80b';
+var VERSION   = 'v81';
 var CACHE     = 'km-' + VERSION;
 var CACHE_API = 'km-api-' + VERSION;   /* Cache produits Supabase */
 
