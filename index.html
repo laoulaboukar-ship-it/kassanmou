@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v85-kassanmou-2026">
+<meta name="km-version" content="v85b-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -11252,14 +11252,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v85 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v85b — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=85')
+      navigator.serviceWorker.register('/sw.js?v=85b')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v85 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v85b enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -12566,7 +12566,7 @@ async function kmLiveRun(ref, i){
       var r=await kmDB.rpc('km_position_livreur',{p_ref:ref}); var d=r.data; if(!d) return;
       var eta=document.getElementById('km-live-eta-'+i), tx=document.getElementById('km-live-txt-'+i);
       if(d.client_lat&&!home){ home=L.marker([d.client_lat,d.client_lng],{icon:kmPinIcon(L,'🏠',true)}).addTo(m); }
-      if(d.statut==='livree'){ if(eta) eta.textContent='✅'; if(tx) tx.textContent='Commande livrée. Merci pour votre confiance !'; kmLiveStop(); return; }
+      if(d.statut==='livree'||d.statut==='livrée'){ if(eta) eta.textContent='✅'; if(tx) tx.textContent='Commande livrée. Merci pour votre confiance !'; kmLiveStop(); return; }
       if(d.lat&&d.lng){
         if(!mk) mk=L.marker([d.lat,d.lng],{icon:kmPinIcon(L,'🛵')}).addTo(m); else mk.setLatLng([d.lat,d.lng]);
         var ago=d.pos_at?Math.round((Date.now()-Date.parse(d.pos_at))/1000):0, agoT=ago<60?('il y a '+ago+' s'):('il y a '+Math.round(ago/60)+' min');
