@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v93-kassanmou-2026">
+<meta name="km-version" content="v94-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -3885,6 +3885,7 @@ html.km-pip .km-live.full .km-live-arr .kc-hint,html.km-pip .km-live.full .km-li
   <button class="adm-tab" data-atab="admin">⏳ En attente</button>
   <button class="adm-tab" data-atab="allprod">🌾 Produits</button>
   <button class="adm-tab" data-atab="vendeurs_admin">👥 Vendeurs</button>
+  <button class="adm-tab" data-atab="versements_admin">💸 Versements</button>
   <button class="adm-tab" data-atab="commissions_admin">💰 Commissions</button>
   <button class="adm-tab" data-atab="abonnements">🗓️ Abonnements</button>
   <button class="adm-tab" data-atab="livreurs">🛵 Livreurs</button>
@@ -3908,6 +3909,7 @@ html.km-pip .km-live.full .km-live-arr .kc-hint,html.km-pip .km-live.full .km-li
 </div>
 <div class="adm-tabs" id="vendeur-tabs-bar" style="background:#2a1500;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-wrap:nowrap">
   <button class="adm-tab on" data-vtab="vendeur-overview" style="color:#E8C060">📊 Bord</button>
+  <button class="adm-tab" data-vtab="vendeur-gains">💸 Mes gains</button>
   <button class="adm-tab" data-vtab="vendeur-produits">🌾 Produits</button>
   <button class="adm-tab" data-vtab="vendeur-commissions">💰 Commissions</button>
   <button class="adm-tab" data-vtab="vendeur-commandes">📦 Ventes</button>
@@ -5614,6 +5616,7 @@ function renderDash(tab){
   else if(tab==='allprod')   dashTousProduits();
   else if(tab==='vendeurs_admin')   dashVendeurs();
   else if(tab==='commissions_admin')dashCommissions();
+  else if(tab==='versements_admin') dashVersements();
   else if(tab==='abonnements')      dashAbonnements();
   else if(tab==='livreurs')         dashLivreurs();
   else if(tab==='commandes_admin')  dashCommandes();
@@ -7442,6 +7445,7 @@ function renderVendeurDash(tab){
   var body=g('vendeur-dash-body');if(!body)return;
   body.innerHTML='<p style="padding:40px;text-align:center;color:#aaa">Chargement...</p>';
   if(tab==='vendeur-overview')       vendeurOverview();
+  else if(tab==='vendeur-gains')     vendeurGains();
   else if(tab==='vendeur-produits')  vendeurProduits();
   else if(tab==='vendeur-commissions')vendeurCommissions();
   else if(tab==='vendeur-commandes') vendeurCommandes();
@@ -11381,14 +11385,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v93 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v94 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=93')
+      navigator.serviceWorker.register('/sw.js?v=94')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v93 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v94 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
@@ -13039,6 +13043,187 @@ async function kmChangerLivreur(cmd){
   toast('🛵 '+l.nom+' est maintenant le livreur de '+cmd.reference);
   if(typeof dashCommandes==='function') dashCommandes();
 }
+/* ═══════════ v94 — ESPACE VENDEUR : MES GAINS, MARGES, VERSEMENTS ═══════════ */
+var KM_FREQ_LBL={jour:'Chaque soir (si ventes)',semaine:'Chaque semaine',mois:'Chaque mois',demande:'Seulement quand je le demande'};
+function kmTauxVendeur(v){ if(kmLancement()) return 0; var n=String((v&&v.nom)||'').toLowerCase(); return n.indexOf('banituri')>=0?(KM_TARIFS.taux_banituri||5):(KM_TARIFS.taux_commission||2); }
+function kmMontantArticles(c){ var a=(parseFloat(c.prix_unitaire)||0)*(parseFloat(c.quantite)||1); if(!a) a=Math.max(0,(parseFloat(c.montant_total)||0)-(parseFloat(c.frais_livraison)||0)); return a; }
+function kmEstLivree(st){ return st==='livrée'||st==='livree'||st==='livré'; }
+function kmEstAnnulee(st){ return st==='annulée'||st==='annulee'||st==='annulé'; }
+/* Calcule tout ce qui revient à un vendeur à partir de ses commandes et de ses versements */
+function kmCalculGains(v, prods, cmds, vers){
+  var taux=kmTauxVendeur(v), now=Date.now(), J=86400000, debutJour=new Date(); debutJour.setHours(0,0,0,0);
+  var r={taux:taux, jour:0, sem:0, mois:0, acquis:0, brut:0, commission:0, encours:0, paye:0, demande:0, parProd:{}, lignesJour:[]};
+  (cmds||[]).forEach(function(c){
+    if(kmEstAnnulee(c.statut)) return;
+    var a=kmMontantArticles(c), net=a*(1-taux/100);
+    if(!kmEstLivree(c.statut)){ r.encours+=net; return; }
+    var t=Date.parse(c.livree_at||c.date_commande)||now;
+    r.brut+=a; r.commission+=a-net; r.acquis+=net;
+    if(t>=debutJour.getTime()){ r.jour+=net; r.lignesJour.push(c); }
+    if(now-t<=7*J) r.sem+=net;
+    if(now-t<=30*J) r.mois+=net;
+    var k=c.produit_id||c.produit_nom; var pp=r.parProd[k]||(r.parProd[k]={q:0,ca:0}); pp.q+=parseFloat(c.quantite)||1; pp.ca+=a;
+  });
+  (vers||[]).forEach(function(x){ var m=parseFloat(x.montant)||0; if(x.statut==='paye') r.paye+=m; else if(x.statut==='demande') r.demande+=m; });
+  r.solde=Math.max(0, Math.round(r.acquis-r.paye));
+  r.disponible=Math.max(0, Math.round(r.acquis-r.paye-r.demande));
+  return r;
+}
+async function kmChargerGainsVendeur(v){
+  var rp=await kmDB.from('produits').select('id,nom,prix,unite,prix_revient,statut').eq('vendeur_id',v.id);
+  var prods=rp.data||[], ids=prods.map(function(p){return p.id;}), cmds=[];
+  if(ids.length){ var rc=await kmDB.from('commandes').select('reference,produit_id,produit_nom,quantite,prix_unitaire,montant_total,frais_livraison,statut,date_commande,livree_at').in('produit_id',ids).order('date_commande',{ascending:false}); cmds=rc.data||[]; }
+  var rv=await kmDB.from('versements').select('*').eq('vendeur_id',v.id).order('created_at',{ascending:false});
+  return {prods:prods, cmds:cmds, vers:rv.data||[]};
+}
+var kmCarteG='background:#141410;border:1px solid rgba(196,154,60,.28);border-radius:14px;padding:14px;margin-bottom:12px';
+async function vendeurGains(){
+  var body=g('vendeur-dash-body'), v=kmVendeurSession;
+  if(!v||!kmDB){ body.innerHTML='<p style="padding:30px;color:#aaa">Non connecté.</p>'; return; }
+  var d=await kmChargerGainsVendeur(v), G=kmCalculGains(v,d.prods,d.cmds,d.vers);
+  var tx=G.taux, lanc=kmLancement();
+  var h='<div style="padding:16px;color:#F4F1EA;font-family:Outfit,sans-serif">';
+  h+='<div style="font:700 22px \'Cormorant Garamond\',Georgia,serif;color:#E8C060;margin-bottom:4px">Mes gains</div>'+
+     '<div style="font-size:13px;color:#A29E94;margin-bottom:14px">Ce qui vous revient sur les commandes livrées. Kassan\'Mou encaisse l\'acheteur puis vous reverse votre part.</div>';
+  /* solde */
+  h+='<div style="background:linear-gradient(135deg,#1F1A0C,#141410);border:1px solid #C49A3C;border-radius:16px;padding:16px;margin-bottom:12px">'+
+     '<div style="font-size:12px;letter-spacing:.14em;color:#A29E94">SOLDE À RECEVOIR</div>'+
+     '<div style="font:800 34px \'Cormorant Garamond\',Georgia,serif;color:#E8C060;margin:4px 0">'+kmFmt(G.solde)+'</div>'+
+     '<div style="font-size:12px;color:#A29E94">'+(G.demande>0?'Dont '+kmFmt(G.demande)+' déjà demandé · ':'')+'Versé à ce jour : '+kmFmt(G.paye)+(G.encours>0?' · En cours de livraison : '+kmFmt(G.encours):'')+'</div>'+
+     '<button id="vg-demande" style="margin-top:12px;width:100%;padding:13px;border:none;border-radius:12px;background:'+(G.disponible>0?'#25D366':'#2A2A22')+';color:#fff;font:700 15px Outfit,sans-serif;cursor:'+(G.disponible>0?'pointer':'default')+'"'+(G.disponible>0?'':' disabled')+'>'+(G.disponible>0?'💸 Demander mon versement ('+kmFmt(G.disponible)+')':'Rien à demander pour le moment')+'</button></div>';
+  /* périodes */
+  h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">'+
+     [['Aujourd\'hui',G.jour],['7 jours',G.sem],['30 jours',G.mois]].map(function(x){return '<div style="'+kmCarteG+';margin:0;text-align:center;padding:12px 6px"><div style="font-size:11px;color:#A29E94">'+x[0]+'</div><div style="font-weight:800;color:#F4F1EA;font-size:15px;margin-top:4px">'+kmFmt(x[1])+'</div></div>';}).join('')+'</div>';
+  /* où va l'argent */
+  h+='<div style="'+kmCarteG+'"><div style="font-weight:700;color:#E8C060;margin-bottom:8px">Où va l\'argent d\'une vente ?</div>'+
+     '<div style="font-size:13px;line-height:1.7;color:#DDD8CC">'+
+     '🛍️ <b>Prix de votre article</b> : payé par l\'acheteur.<br>'+
+     '✅ <b>Vous recevez</b> : le prix de l\'article '+(tx>0?'moins '+tx+' % de commission Kassan\'Mou':'<b>en entier</b>'+(lanc?' (commission offerte pendant le lancement, ensuite '+(KM_TARIFS.taux_commission||2)+' %)':''))+'.<br>'+
+     '🛵 <b>Livraison</b> : '+kmFmt(KM_LIVRAISON)+' payés par l\'acheteur → '+kmFmt(800)+' au livreur, '+kmFmt(200)+' à Kassan\'Mou. Rien ne vous est retenu.<br>'+
+     '📲 <b>Frais de dépôt mobile money</b> : à la charge de l\'acheteur.</div>'+
+     (G.brut>0?'<div style="margin-top:10px;font-size:13px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">Sur vos ventes livrées : articles '+kmFmt(G.brut)+' · commission '+kmFmt(G.commission)+' · <b style="color:#6FCF5A">à vous '+kmFmt(G.acquis)+'</b></div>':'')+'</div>';
+  /* marges par produit */
+  h+='<div style="'+kmCarteG+'"><div style="font-weight:700;color:#E8C060;margin-bottom:4px">Mes marges par produit</div>'+
+     '<div style="font-size:12px;color:#A29E94;margin-bottom:10px">Indiquez votre coût de revient (ce que vous coûte une unité). Seul vous le voyez.</div>';
+  if(!d.prods.length) h+='<div style="font-size:13px;color:#A29E94">Aucun produit pour le moment.</div>';
+  d.prods.forEach(function(p){
+    var prix=parseFloat(p.prix)||0, rev=p.prix_revient!=null?parseFloat(p.prix_revient):null, net=prix*(1-tx/100);
+    var marge=rev!=null?net-rev:null, pp=G.parProd[p.id]||{q:0,ca:0}, ben=marge!=null?marge*pp.q:null;
+    h+='<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.06)">'+
+       '<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">'+kmE(p.nom)+'</b><span style="font-size:13px;color:#E8C060;white-space:nowrap">'+kmFmt(prix)+' / '+kmE(p.unite||'unité')+'</span></div>'+
+       '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">'+
+         '<label style="font-size:12px;color:#A29E94">Coût de revient</label>'+
+         '<input class="vg-rev" data-id="'+p.id+'" type="number" inputmode="numeric" min="0" value="'+(rev!=null?rev:'')+'" placeholder="FCFA" style="width:110px;padding:8px;border-radius:8px;border:1px solid rgba(196,154,60,.45);background:#0F0F0B;color:#fff">'+
+         '<span style="font-size:13px">'+(marge!=null?('Marge : <b style="color:'+(marge>=0?'#6FCF5A':'#E5484D')+'">'+kmFmt(marge)+'</b> / unité'):'<span style="color:#A29E94">Marge : renseignez le coût</span>')+'</span>'+
+       '</div>'+
+       '<div style="font-size:12px;color:#A29E94;margin-top:6px">Vendus (livrés) : '+pp.q+(ben!=null?' · Bénéfice : <b style="color:'+(ben>=0?'#6FCF5A':'#E5484D')+'">'+kmFmt(ben)+'</b>':'')+'</div></div>';
+  });
+  h+='</div>';
+  /* préférences de versement */
+  var fr=v.versement_frequence||'jour';
+  h+='<div style="'+kmCarteG+'"><div style="font-weight:700;color:#E8C060;margin-bottom:8px">Mes versements</div>'+
+     '<label style="font-size:12px;color:#A29E94">Fréquence</label>'+
+     '<select id="vg-freq" style="width:100%;margin:4px 0 10px;padding:10px;border-radius:10px;background:#0F0F0B;color:#fff;border:1px solid rgba(196,154,60,.45)">'+
+       Object.keys(KM_FREQ_LBL).map(function(k){return '<option value="'+k+'"'+(k===fr?' selected':'')+'>'+KM_FREQ_LBL[k]+'</option>';}).join('')+'</select>'+
+     '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">'+
+       '<select id="vg-mode" style="padding:10px;border-radius:10px;background:#0F0F0B;color:#fff;border:1px solid rgba(196,154,60,.45)">'+
+         ['Nita','Wave','Amana','Espèces'].map(function(m){return '<option'+(m===(v.versement_mode||'Nita')?' selected':'')+'>'+m+'</option>';}).join('')+'</select>'+
+       '<input id="vg-num" inputmode="tel" placeholder="Numéro qui reçoit" value="'+kmE(v.versement_numero||v.whatsapp||v.telephone||'')+'" style="padding:10px;border-radius:10px;background:#0F0F0B;color:#fff;border:1px solid rgba(196,154,60,.45)"></div>'+
+     '<button id="vg-save" style="margin-top:10px;width:100%;padding:11px;border-radius:10px;border:1px solid #C49A3C;background:none;color:#E8C060;font:700 14px Outfit,sans-serif;cursor:pointer">Enregistrer mes préférences</button>'+
+     '<div style="font-size:12px;color:#A29E94;margin-top:8px">Par défaut, Kassan\'Mou vous envoie chaque soir sur WhatsApp le relevé de vos ventes du jour, s\'il y en a.</div></div>';
+  /* historique */
+  h+='<div style="'+kmCarteG+'"><div style="font-weight:700;color:#E8C060;margin-bottom:6px">Historique des versements</div>';
+  if(!d.vers.length) h+='<div style="font-size:13px;color:#A29E94">Aucun versement pour le moment.</div>';
+  d.vers.forEach(function(x){
+    var c={demande:['#E8C060','Demandé'],paye:['#6FCF5A','Versé'],annule:['#E5484D','Annulé']}[x.statut]||['#aaa',x.statut];
+    h+='<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px"><span>'+new Date(x.paye_le||x.created_at).toLocaleDateString('fr-FR')+(x.mode?' · '+kmE(x.mode):'')+'</span><span><b>'+kmFmt(x.montant)+'</b> <span style="color:'+c[0]+'">'+c[1]+'</span></span></div>';
+  });
+  h+='</div></div>';
+  body.innerHTML=h;
+  body.querySelectorAll('.vg-rev').forEach(function(inp){ inp.onchange=async function(){
+    var val=inp.value===''?null:Math.max(0,Math.round(+inp.value));
+    var r=await kmDB.from('produits').update({prix_revient:val}).eq('id',inp.dataset.id).eq('vendeur_id',v.id);
+    if(r.error){ toast('Erreur : '+r.error.message,true); return; } toast('✅ Coût de revient enregistré'); vendeurGains();
+  }; });
+  g('vg-save').onclick=async function(){
+    var up={versement_frequence:g('vg-freq').value, versement_mode:g('vg-mode').value, versement_numero:(g('vg-num').value||'').trim()||null};
+    var r=await kmDB.from('vendeurs').update(up).eq('id',v.id);
+    if(r.error){ toast('Erreur : '+r.error.message,true); return; }
+    Object.assign(kmVendeurSession,up); toast('✅ Préférences de versement enregistrées');
+  };
+  var bd=g('vg-demande'); if(bd&&G.disponible>0) bd.onclick=async function(){
+    if(!confirm('Demander le versement de '+kmFmt(G.disponible)+' sur '+(v.versement_mode||'Nita')+' '+(v.versement_numero||v.whatsapp||v.telephone||'')+' ?')) return;
+    var r=await kmDB.from('versements').insert({vendeur_id:v.id, montant:G.disponible, statut:'demande', origine:'vendeur', mode:v.versement_mode||'Nita', numero:v.versement_numero||v.whatsapp||v.telephone||null});
+    if(r.error){ toast('Erreur : '+r.error.message,true); return; }
+    var m='Bonjour Kassan\'Mou, je demande le versement de mes ventes : '+kmFmt(G.disponible)+'.\nVendeur : '+(v.nom||'')+'\nVersement sur : '+(v.versement_mode||'Nita')+' '+(v.versement_numero||v.whatsapp||v.telephone||'');
+    window.open('https://wa.me/'+KM_PHONE_RAW+'?text='+encodeURIComponent(m),'_blank','noopener');
+    toast('✅ Demande envoyée'); vendeurGains();
+  };
+}
+
+/* ═══ Centre de contrôle : versements aux vendeurs + relevé du soir ═══ */
+function kmVersementDu(v,G,vers){
+  if(G.solde<=0) return false;
+  if((vers||[]).some(function(x){return x.statut==='demande';})) return true;
+  var f=v.versement_frequence||'jour', last=0;
+  (vers||[]).forEach(function(x){ if(x.statut==='paye'){ var t=Date.parse(x.paye_le||x.created_at)||0; if(t>last) last=t; } });
+  var j=(Date.now()-last)/86400000;
+  return f==='jour'?true:f==='semaine'?j>=7:f==='mois'?j>=30:false;
+}
+function kmReleveTexte(v,G){
+  var hh=new Date().getHours(), sal=hh>=18||hh<4?'Bonsoir':'Bonjour', pr=String(v.nom||'').split(' ')[0];
+  var L=G.lignesJour.map(function(c){ return '• '+(c.produit_nom||'Produit')+' × '+(c.quantite||1)+' = '+kmFmt(kmMontantArticles(c)); }).join('\n');
+  return sal+' '+pr+' 🌿\n\nVotre relevé Kassan\'Mou du '+new Date().toLocaleDateString('fr-FR')+' :\n'+(L||'Aucune vente livrée aujourd\'hui.')+
+    '\n\nÀ vous aujourd\'hui : '+kmFmt(G.jour)+(G.taux>0?' (après '+G.taux+' % de commission)':' (commission offerte)')+
+    '\nSolde à recevoir : '+kmFmt(G.solde)+'\nVersement : '+(KM_FREQ_LBL[v.versement_frequence||'jour']||'')+' sur '+(v.versement_mode||'Nita')+' '+(v.versement_numero||v.whatsapp||v.telephone||'')+
+    '\n\nMerci pour votre confiance — Kassan\'Mou';
+}
+async function dashVersements(){
+  var body=g('dash-body'); if(!kmDB){ body.innerHTML='<p style="padding:30px;color:#aaa">Non connecté.</p>'; return; }
+  var rv=await kmDB.from('vendeurs').select('*'), rp=await kmDB.from('produits').select('id,vendeur_id');
+  var rc=await kmDB.from('commandes').select('reference,produit_id,produit_nom,quantite,prix_unitaire,montant_total,frais_livraison,statut,date_commande,livree_at');
+  var rs=await kmDB.from('versements').select('*').order('created_at',{ascending:false});
+  var vends=rv.data||[], prodV={}; (rp.data||[]).forEach(function(p){ prodV[p.id]=p.vendeur_id; });
+  var cmdV={}; (rc.data||[]).forEach(function(c){ var vid=prodV[c.produit_id]; if(vid)(cmdV[vid]=cmdV[vid]||[]).push(c); });
+  var verV={}; (rs.data||[]).forEach(function(x){ (verV[x.vendeur_id]=verV[x.vendeur_id]||[]).push(x); });
+  var rows=vends.map(function(v){ var G=kmCalculGains(v,[],cmdV[v.id]||[],verV[v.id]||[]); return {v:v,G:G,du:kmVersementDu(v,G,verV[v.id]),dem:(verV[v.id]||[]).filter(function(x){return x.statut==='demande';})}; })
+    .filter(function(r){ return r.G.acquis>0||r.dem.length||r.G.jour>0; })
+    .sort(function(a,b){ return (b.du-a.du)||(b.G.solde-a.G.solde); });
+  window._kmVersRows=rows;
+  var tot=rows.reduce(function(s,r){return s+r.G.solde;},0), nbDu=rows.filter(function(r){return r.du;}).length;
+  var h='<div style="padding:16px;color:#F4F1EA;font-family:Outfit,sans-serif">'+
+    '<div style="font:700 24px \'Cormorant Garamond\',Georgia,serif;color:#E8C060">💸 Versements aux vendeurs</div>'+
+    '<div style="font-size:13px;color:#A29E94;margin:4px 0 14px">Total dû aux vendeurs : <b style="color:#E8C060">'+kmFmt(tot)+'</b> · '+nbDu+' versement(s) à faire maintenant. Commission actuelle : '+(kmLancement()?'offerte (lancement)':(KM_TARIFS.taux_commission||2)+' %')+'.</div>';
+  if(!rows.length) h+='<div style="padding:30px;text-align:center;color:#A29E94">Aucune vente livrée pour le moment.</div>';
+  rows.forEach(function(r,i){
+    var v=r.v, G=r.G, tel=String(v.whatsapp||v.telephone||'').replace(/\D/g,''); if(tel.length===8) tel='227'+tel;
+    h+='<div style="background:#141410;border:1px solid '+(r.du?'#C49A3C':'rgba(255,255,255,.08)')+';border-radius:14px;padding:14px;margin-bottom:12px">'+
+      '<div style="display:flex;justify-content:space-between;gap:10px"><div><b style="font-size:15px">'+kmE(v.nom||'Vendeur')+'</b><div style="font-size:12px;color:#A29E94">'+kmE(KM_FREQ_LBL[v.versement_frequence||'jour']||'')+' · '+kmE(v.versement_mode||'Nita')+' '+kmE(v.versement_numero||v.whatsapp||v.telephone||'')+'</div></div>'+
+      '<div style="text-align:right"><div style="font:800 20px \'Cormorant Garamond\',Georgia,serif;color:#E8C060">'+kmFmt(G.solde)+'</div><div style="font-size:11px;color:#A29E94">aujourd\'hui '+kmFmt(G.jour)+'</div></div></div>'+
+      (r.dem.length?'<div style="margin-top:8px;font-size:12px;color:#E8C060">⏳ Demande en attente : '+kmFmt(r.dem.reduce(function(s,x){return s+(+x.montant||0);},0))+'</div>':'')+
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+        (tel?'<a href="https://wa.me/'+tel+'?text='+encodeURIComponent(kmReleveTexte(v,G))+'" target="_blank" rel="noopener" class="adm-btn" style="text-decoration:none;color:#25D366;border-color:#25D366">📲 Relevé du jour</a>':'')+
+        (G.solde>0?'<button class="adm-btn adm-btn-g" data-vpay="'+i+'">✅ Marquer versé</button>':'')+
+      '</div></div>';
+  });
+  h+='</div>'; body.innerHTML=h;
+  body.querySelectorAll('[data-vpay]').forEach(function(b){ b.onclick=function(){ kmMarquerVerse(window._kmVersRows[+b.dataset.vpay]); }; });
+}
+async function kmMarquerVerse(r){
+  if(!r) return; var v=r.v, G=r.G;
+  var s=prompt('Montant versé à '+(v.nom||'ce vendeur')+' (FCFA) :', String(G.solde)); if(s===null) return;
+  var m=Math.round(+String(s).replace(/[^\d]/g,'')); if(!(m>0)){ toast('Montant invalide',true); return; }
+  var now=new Date().toISOString();
+  var ins=await kmDB.from('versements').insert({vendeur_id:v.id, montant:m, statut:'paye', origine:'admin', mode:v.versement_mode||'Nita', numero:v.versement_numero||v.whatsapp||v.telephone||null, paye_le:now});
+  if(ins.error){ toast('Erreur : '+ins.error.message,true); return; }
+  if(r.dem.length) await kmDB.from('versements').update({statut:'annule', note:'Remplacée par le versement du '+new Date().toLocaleDateString('fr-FR')}).in('id',r.dem.map(function(x){return x.id;}));
+  var tel=String(v.whatsapp||v.telephone||'').replace(/\D/g,''); if(tel.length===8) tel='227'+tel;
+  var msg='Bonjour '+String(v.nom||'').split(' ')[0]+', Kassan\'Mou vient de vous verser '+kmFmt(m)+' sur '+(v.versement_mode||'Nita')+' '+(v.versement_numero||v.whatsapp||v.telephone||'')+'. Merci pour votre confiance 🌿';
+  toast('✅ Versement enregistré');
+  if(tel&&confirm('Prévenir '+(v.nom||'le vendeur')+' sur WhatsApp ?')) window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  dashVersements();
+}
+
 /* ---------- Centre de contrôle : carte de tous les livreurs en course (v93) ---------- */
 var _kmCarteT=null;
 async function kmCarteLivreurs(){
