@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v97-kassanmou-2026">
+<meta name="km-version" content="v98-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -5068,7 +5068,7 @@ function openModal(type){
           for(var bi=0;bi<bstr.length;bi++) u8[bi]=bstr.charCodeAt(bi);
           var blob = new Blob([u8], {type:mime});
           var path = 'export/'+Date.now()+'-'+pi+'.'+mime.split('/')[1];
-          var up = await kmDB.storage.from('produits-photos').upload(path, blob, {upsert:true});
+          var up = await kmDB.storage.from('produits-photos').upload(path, blob, {upsert:false}); /* v98 : nom unique, pas d'écrasement */
           if(!up.error){
             var pub = kmDB.storage.from('produits-photos').getPublicUrl(path);
             if(pub.data) photoUrls.push(pub.data.publicUrl);
@@ -10878,9 +10878,9 @@ async function kmUploadPhoto(base64data, filename, prodCode) {
     var u8arr = new Uint8Array(n);
     while(n--){ u8arr[n] = bstr.charCodeAt(n); }
     var ext = mime.split('/')[1] || 'jpg';
-    var path = prodCode + '/' + filename.replace(/[^a-z0-9.]/gi,'_') + '.' + ext;
+    var path = prodCode + '/' + filename.replace(/[^a-z0-9.]/gi,'_') + '-' + Date.now().toString(36) + '.' + ext; /* v98 : nom unique */
     var blob = new Blob([u8arr], {type: mime});
-    var res = await kmDB.storage.from('produits-photos').upload(path, blob, {upsert: true});
+    var res = await kmDB.storage.from('produits-photos').upload(path, blob, {upsert: false});
     if (res.error) { console.warn('[KM-STORAGE]', res.error.message); return null; }
     var pub = kmDB.storage.from('produits-photos').getPublicUrl(path);
     return pub.data ? pub.data.publicUrl : null;
@@ -11394,14 +11394,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v97 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v98 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=97')
+      navigator.serviceWorker.register('/sw.js?v=98')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v97 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v98 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {
