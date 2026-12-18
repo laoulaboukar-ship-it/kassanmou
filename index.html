@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="km-version" content="v96-kassanmou-2026">
+<meta name="km-version" content="v97-kassanmou-2026">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -8279,7 +8279,7 @@ async function dashBanituriGestion() {
     var stockOk = p.stock !== false;
     html += '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px;margin-bottom:12px">' +
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' +
-      (p.image_url ? '<img src="'+kmEsc(p.image_url)+'" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0">' :
+      (p.image_url ? '<img src="'+kmEsc(p.image_url)+'" loading="lazy" decoding="async" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0">' :
         '<div style="width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,'+p.couleur+',#0a1206);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">'+p.emoji+'</div>') +
       '<div style="flex:1"><div style="font-weight:800;color:#C49A3C;font-size:14px">'+kmEsc(p.nom)+'</div>' +
       '<div style="font-size:11px;color:#C8612F;text-transform:uppercase;letter-spacing:.8px">'+kmEsc(p.categorie)+'</div>' +
@@ -8346,7 +8346,7 @@ var KM_BOUTIQUES = [
 var KM_BANITURI_PRODUITS = [
   {
     id: 'ban-1',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-gastryl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-gastryl-v2.jpg',
     nom: 'BAN-GASTRYL',
     prix: 2000,
     categorie: 'Anti-Gastrite et Ulcère',
@@ -8360,7 +8360,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-2',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-cicatryl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-cicatryl-v2.jpg',
     nom: 'BAN-CICATRYL',
     prix: 2000,
     categorie: 'Anti-Dermatoses et Brûlures',
@@ -8374,7 +8374,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-3',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-carencyl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-carencyl-v2.jpg',
     nom: 'BAN-CARENCYL',
     prix: 2000,
     categorie: 'Traitement d\'Avitaminose',
@@ -8388,7 +8388,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-4',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-hepatyl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-hepatyl-v2.jpg',
     nom: 'BAN-HEPATYL',
     prix: 2000,
     categorie: 'Anti-Hépatites',
@@ -8402,7 +8402,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-5',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-paludryl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-paludryl-v2.jpg',
     nom: 'BAN-PALUDRYL',
     prix: 2000,
     categorie: 'Anti-Paludisme',
@@ -8416,7 +8416,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-6',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-pressyl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-pressyl-v2.jpg',
     nom: 'BAN-PRESSYL',
     prix: 2000,
     categorie: 'Anti-Hypertension Artérielle',
@@ -8430,7 +8430,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-7',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-diabenyl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-diabenyl-v2.jpg',
     nom: 'BAN-DIABENYL',
     prix: 2000,
     categorie: 'Anti-Diabète',
@@ -8444,7 +8444,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-8',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-hemoryl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-hemoryl-v2.jpg',
     nom: 'BAN-HEMORYL',
     prix: 2000,
     categorie: 'Anti-Hémorroïde',
@@ -8458,7 +8458,7 @@ var KM_BANITURI_PRODUITS = [
   },
   {
     id: 'ban-9',
-    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-arthryl.png',
+    image_url: 'https://nifnobbeictkbprsixxe.supabase.co/storage/v1/object/public/produits-photos/banituri/ban-arthryl-v2.jpg',
     nom: 'BAN-ARTHRYL',
     prix: 2000,
     categorie: 'Anti-Rhumatisme, Lumbago et Sciatique',
@@ -8797,7 +8797,7 @@ function kmOpenBanProd(id) {
     KM_BANITURI_PRODUITS.filter(function(x){return x.id!==p.id;}).map(function(op){
       return '<div data-bansugg="'+op.id+'" style="flex:0 0 120px;background:linear-gradient(145deg,#112010,#162515);border:1px solid rgba(196,154,60,.18);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s">' +
       '<div style="height:80px;overflow:hidden;background:linear-gradient(135deg,'+op.couleur+',#060d04);display:flex;align-items:center;justify-content:center;position:relative">' +
-      (op.image_url ? '<img src="'+kmEsc(op.image_url)+'" style="width:100%;height:100%;object-fit:cover">' : '<span style="font-size:36px">'+op.emoji+'</span>') +
+      (op.image_url ? '<img src="'+kmEsc(op.image_url)+'" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">' : '<span style="font-size:36px">'+op.emoji+'</span>') +
       '<div style="position:absolute;bottom:4px;right:4px;background:rgba(200,97,47,.9);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px">'+op.prix.toLocaleString('fr-FR')+'</div>' +
       '</div>' +
       '<div style="padding:8px">' +
@@ -11394,14 +11394,14 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  console.log('[KM] ✅ Kassan\'Mou v96 — Opérationnel. Toutes les fonctions initialisées.');
+  console.log('[KM] ✅ Kassan\'Mou v97 — Opérationnel. Toutes les fonctions initialisées.');
 
   /* ═══ PWA — SERVICE WORKER ═══ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js?v=96')
+      navigator.serviceWorker.register('/sw.js?v=97')
         .then(function(reg) {
-          console.log('[KM-PWA] SW v96 enregistré. Scope:', reg.scope);
+          console.log('[KM-PWA] SW v97 enregistré. Scope:', reg.scope);
 
           /* Détection mise à jour disponible */
           reg.addEventListener('updatefound', function() {

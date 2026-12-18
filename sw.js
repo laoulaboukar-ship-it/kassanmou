@@ -1,12 +1,13 @@
-/* Kassan'Mou SW v96 — www.kassanmou.com
+/* Kassan'Mou SW v97 — www.kassanmou.com
    ✅ Push Notifications
    ✅ Cache hors-ligne produits
    ✅ Stratégie Network-first avec fallback
 */
 
-var VERSION   = 'v96';
+var VERSION   = 'v97';
 var CACHE     = 'km-' + VERSION;
 var CACHE_API = 'km-api-' + VERSION;   /* Cache produits Supabase */
+var CACHE_IMG = 'km-img-1';   /* v97 — photos produits : gardées d'une version à l'autre */
 
 /* Fichiers précachés au premier chargement */
 var PRECACHE = ['/', '/index.html', '/manifest.json', '/sw.js'];
@@ -27,7 +28,7 @@ self.addEventListener('activate', function(e) {
     caches.keys().then(function(keys) {
       return Promise.all(
         keys.filter(function(k) {
-          return k !== CACHE && k !== CACHE_API;
+          return k !== CACHE && k !== CACHE_API && k !== CACHE_IMG;
         }).map(function(k) { return caches.delete(k); })
       );
     })
@@ -44,6 +45,12 @@ self.addEventListener('fetch', function(e) {
      v65e — SEC : seule la liste publique des produits (visiteur non connecté)
      est mise en cache 5 min. Les requêtes d'une personne connectée (admin,
      vendeur) ne sont jamais stockées sur l'appareil. */
+  /* v97 — photos publiques (Supabase Storage) : cache d'abord, réseau ensuite.
+     Une photo téléchargée une fois s'affiche ensuite instantanément, même hors ligne. */
+  if (u.hostname.includes('supabase.co') && u.pathname.indexOf('/storage/v1/object/public/') === 0) {
+    e.respondWith(kmImageCache(e.request));
+    return;
+  }
   if (u.hostname.includes('supabase.co')) {
     var auth = e.request.headers.get('Authorization') || '';
     var connecte = /^Bearer\s+eyJ/.test(auth);
@@ -182,3 +189,20 @@ self.addEventListener('message', function(e) {
 });
 
 console.log('[KM-SW] ' + VERSION + ' actif — www.kassanmou.com | Push ✅ | Cache offline ✅');
+
+/* v97 — cache des photos produits (60 au maximum, les plus anciennes sortent) */
+function kmImageCache(request) {
+  return caches.open(CACHE_IMG).then(function(cache) {
+    return cache.match(request).then(function(hit) {
+      if (hit) return hit;
+      return fetch(request).then(function(r) {
+        if (r && (r.ok || r.type === 'opaque')) {
+          cache.put(request, r.clone()).then(function() {
+            cache.keys().then(function(k) { if (k.length > 60) cache.delete(k[0]); });
+          });
+        }
+        return r;
+      });
+    });
+  });
+}
